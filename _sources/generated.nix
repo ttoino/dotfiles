@@ -43,27 +43,27 @@
   };
   cloudflare-skills = {
     pname = "cloudflare-skills";
-    version = "5108325ecceabc899c761e07aa617b09c02445ee";
+    version = "ff191de7d903788eceaf516a514ae7d3b56b924a";
     src = fetchFromGitHub {
       owner = "cloudflare";
       repo = "skills";
-      rev = "5108325ecceabc899c761e07aa617b09c02445ee";
+      rev = "ff191de7d903788eceaf516a514ae7d3b56b924a";
       fetchSubmodules = false;
-      sha256 = "sha256-A3tzJg4lXaQz4RN0d+N/nKwNm4DqUzG1S0w5l6FKWCg=";
+      sha256 = "sha256-50afPPoq1/Xd+es0P6HOoL7U0b9oT9dxUpPgq4n3UUQ=";
     };
-    date = "2026-11-17";
+    date = "2026-11-24";
   };
   mattpocock-skills = {
     pname = "mattpocock-skills";
-    version = "abeeaf95660ba9e8b7c753eb38f441ca707a8823";
+    version = "bbadaa631c37af594e5a05c9cefacd9956136b18";
     src = fetchFromGitHub {
       owner = "mattpocock";
       repo = "skills";
-      rev = "abeeaf95660ba9e8b7c753eb38f441ca707a8823";
+      rev = "bbadaa631c37af594e5a05c9cefacd9956136b18";
       fetchSubmodules = false;
-      sha256 = "sha256-fc5+qmchp1IQ/rQP1olWKC1eC4VdYhaB7YYzC3+JBe0=";
+      sha256 = "sha256-Y+tDX8bKHQ5hGp0R+DSmF2qs8r2tdBg/f4SA9kSeAm4=";
     };
-    date = "2026-11-19";
+    date = "2026-11-27";
   };
   meterial-symbols = {
     pname = "meterial-symbols";
@@ -115,15 +115,15 @@
   };
   ohmyzsh = {
     pname = "ohmyzsh";
-    version = "c0140703a53eb0d22be44f7bac318d0baacc927c";
+    version = "e0fb74a8e229d63ad74f27f15dec8d93f2b64fee";
     src = fetchFromGitHub {
       owner = "ohmyzsh";
       repo = "ohmyzsh";
-      rev = "c0140703a53eb0d22be44f7bac318d0baacc927c";
+      rev = "e0fb74a8e229d63ad74f27f15dec8d93f2b64fee";
       fetchSubmodules = false;
-      sha256 = "sha256-UYJTlDS0bZvr2YPQ+fQHrOTvcwAfnlEjTyl3dU8G4dU=";
+      sha256 = "sha256-v6Oj3YWwv1Gy726fi9AlAZF8AO6yy9TnYf9nDAGDVvo=";
     };
-    date = "2026-11-16";
+    date = "2026-11-28";
   };
   zsh-colored-man-pages = {
     pname = "zsh-colored-man-pages";
