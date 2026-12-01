@@ -1,9 +1,9 @@
-{ lib, ... }:
+{ lib, username, ... }:
 {
   age = {
     rekey = {
       storageMode = "local";
-      masterIdentities = [ "/home/toino/.ssh/id_ed25519" ];
+      masterIdentities = lib.mkDefault [ "/home/${username}/.ssh/id_ed25519" ];
     };
 
     generators.env =

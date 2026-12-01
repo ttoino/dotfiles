@@ -28,10 +28,7 @@
         };
       };
 
-      user = {
-        name = username;
-        email = "me@toino.pt";
-      };
+      user.name = username;
     };
   };
 

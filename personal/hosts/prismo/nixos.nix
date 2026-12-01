@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ config, inputs, ... }:
 {
   imports = with inputs.nixos-hardware.nixosModules; [
     common-cpu-intel
@@ -22,7 +22,7 @@
   services.qbittorrent.serverConfig.Preferences.Connection.Interface = "wg1";
 
   # Dynamic DNS
-  services.cloudflare-dyndns.domains = [ "prismo.toino.pt" ];
+  services.cloudflare-dyndns.domains = [ "prismo.${config.ooo.domain}" ];
 
   # Syncthing (music sync to finn)
   services.syncthing = {

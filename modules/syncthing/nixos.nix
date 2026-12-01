@@ -9,11 +9,8 @@
     ];
   };
 
-  services.caddy.virtualHosts."sync.toino.pt".extraConfig = ''
-    import private
-    reverse_proxy * localhost:8384 {
-      header_up Host localhost
-    }
-  '';
-  networking.hosts."127.0.0.1" = [ "sync.toino.pt" ];
+  ooo.proxy.virtualHosts.sync = {
+    upstream = "localhost:8384";
+    proxyConfig = "header_up Host localhost";
+  };
 }

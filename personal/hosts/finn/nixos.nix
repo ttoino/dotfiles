@@ -69,14 +69,14 @@
       ipv4 = {
         address1 = "10.0.0.2/24";
         dns = "10.0.0.1;";
-        dns-search = "toino.pt;";
+        dns-search = "${config.ooo.domain};";
         method = "manual";
         never-default = "true";
       };
       ipv6.method = "disabled";
       wireguard.private-key = "$WIREGUARD_PRIVATE_KEY";
       "wireguard-peer.b08qjhwHNUDhDHDHy5CePSDWMH5mVZn73LWGCWZdgHw=" = {
-        endpoint = "prismo.toino.pt:51820";
+        endpoint = "prismo.${config.ooo.domain}:51820";
         allowed-ips = "10.0.0.1/24;";
         persistent-keepalive = 60;
         preshared-key = "$WIREGUARD_PRISMO_PRESHARED_KEY";

@@ -6,7 +6,6 @@
 
   users.users.${username} = {
     isNormalUser = true;
-    description = "Toino";
     extraGroups = [
       "config"
       "networkmanager"
