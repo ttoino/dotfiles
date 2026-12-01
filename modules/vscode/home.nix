@@ -134,6 +134,7 @@
         "rust-analyzer.rustfmt.overrideCommand" = [ "${pkgs.rustfmt}/bin/rustfmt" ];
         "rust-analyzer.server.extraEnv" = {
           "CARGO" = "${pkgs.cargo}/bin/cargo";
+          "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER" = "${pkgs.stdenv.cc}/bin/cc";
           "RUSTC" = "${pkgs.rustc}/bin/rustc";
         };
         "rust-analyzer.server.path" = "${pkgs.rust-analyzer}/bin/rust-analyzer";
