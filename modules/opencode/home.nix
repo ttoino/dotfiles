@@ -31,6 +31,7 @@ in
         scrollbar = true;
         verbosity = "low";
       };
+      settings = false;
       tabs = {
         layout = "vertical";
       };

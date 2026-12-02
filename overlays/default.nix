@@ -37,5 +37,11 @@
     lsd = prev.lsd.overrideAttrs (oldAttrs: {
       patches = (oldAttrs.patches or [ ]) ++ [ ../patches/lsd/skip-default-icons.patch ];
     });
+
+    opencode = prev.opencode.overrideAttrs (oldAttrs: {
+      patches = (oldAttrs.patches or [ ]) ++ [
+        ../patches/opencode/no-ui-settings.patch
+      ];
+    });
   })
 ]

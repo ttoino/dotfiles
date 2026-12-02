@@ -1,0 +1,154 @@
+diff -ruN old/packages/tui/src/app.tsx new/packages/tui/src/app.tsx
+--- old/packages/tui/src/app.tsx	2026-12-02 01:26:10.110374500 +0000
++++ new/packages/tui/src/app.tsx	2026-12-02 01:29:52.842461659 +0000
+@@ -100,7 +100,7 @@
+ import { PluginProvider, usePlugin, type PackageSource } from "./plugin/context"
+ import { localPluginDirectories } from "./plugin/discovery"
+ import { PluginRoute, Slot } from "./plugin/render"
+-import { CommandPaletteDialog } from "./component/command-palette"
++import { CommandPaletteDialog, SETTINGS_COMMANDS } from "./component/command-palette"
+ import { COMMAND_PALETTE_COMMAND, Keymap, type KeymapCommand } from "./context/keymap"
+ 
+ import { DialogVariant } from "./component/dialog-variant"
+@@ -1296,7 +1296,7 @@
+           palette: true as const,
+           ...command,
+         }) satisfies KeymapCommand,
+-    ),
++    ).filter((command) => config.data.settings || !SETTINGS_COMMANDS.has(command.id)),
+   )
+ 
+   Keymap.createLayer(() => ({
+@@ -1469,7 +1469,13 @@
+           <PaneResizeHandle resize={tabsResize} left={tabsResize.size() - 1} />
+         </Show>
+       </box>
+-      <Show when={devtools() && !(route.data.type === "plugin" && route.data.id === "opencode.stats")}>
++      <Show
++        when={
++          config.data.settings &&
++          devtools() &&
++          !(route.data.type === "plugin" && route.data.id === "opencode.stats")
++        }
++      >
+         <DevToolsBar />
+       </Show>
+       <Show when={!startup.skipInitialLoading}>
+diff -ruN old/packages/tui/src/component/command-palette.tsx new/packages/tui/src/component/command-palette.tsx
+--- old/packages/tui/src/component/command-palette.tsx	2026-12-02 01:26:10.107374470 +0000
++++ new/packages/tui/src/component/command-palette.tsx	2026-12-02 01:29:39.071336069 +0000
+@@ -2,8 +2,21 @@
+ import { DialogSelect, type DialogSelectRef } from "../ui/dialog-select"
+ import { type DialogContext } from "../ui/dialog"
+ import { COMMAND_PALETTE_COMMAND, Keymap, type KeymapCommand } from "../context/keymap"
++import { useConfig } from "../config"
+ import { DialogConfig, settingID, settings } from "./dialog-config"
+ 
++export const SETTINGS_COMMANDS = new Set([
++  "opencode.settings",
++  "theme.switch",
++  "theme.switch_mode",
++  "theme.mode.lock",
++  "terminal.title.toggle",
++  "app.toggle.animations",
++  "app.toggle.file_context",
++  "app.toggle.diffwrap",
++  "app.toggle.paste_summary",
++])
++
+ function isSuggestedPaletteCommand(command: KeymapCommand) {
+   const suggested = command.suggested
+   if (typeof suggested === "boolean") return suggested
+@@ -14,9 +27,16 @@
+ export function CommandPaletteDialog() {
+   const commands = Keymap.useCommands()
+   const shortcuts = Keymap.useShortcuts()
++  const config = useConfig()
+   const options = createMemo(() =>
+     commands().flatMap((command) => {
+-      if (!command.id || !command.palette || command.id === COMMAND_PALETTE_COMMAND) return []
++      if (
++        !command.id ||
++        !command.palette ||
++        command.id === COMMAND_PALETTE_COMMAND ||
++        (!config.data.settings && SETTINGS_COMMANDS.has(command.id))
++      )
++        return []
+       const footer = shortcuts.all(command.id)
+       return {
+         title: command.title ?? command.id,
+@@ -47,7 +67,8 @@
+ 
+   let ref: DialogSelectRef<string>
+   const list = () => {
+-    if (ref?.filter) return [...options(), ...settingOptions]
++    if (ref?.filter)
++      return !config.data.settings ? options() : [...options(), ...settingOptions]
+     return [
+       ...options()
+         .filter((option) => option.suggested)
+diff -ruN old/packages/tui/src/config/index.tsx new/packages/tui/src/config/index.tsx
+--- old/packages/tui/src/config/index.tsx	2026-12-02 01:26:10.103374433 +0000
++++ new/packages/tui/src/config/index.tsx	2026-12-02 01:29:34.618295373 +0000
+@@ -79,6 +79,9 @@
+   plugins: Schema.optional(Schema.Array(Plugin)).annotate({
+     description: "Ordered plugin enablement directives and external package declarations",
+   }),
++  settings: Schema.optional(Schema.Boolean).annotate({
++    description: "Disable changing settings through the TUI",
++  }),
+   leader: Schema.optional(
+     Schema.Struct({
+       timeout: Schema.optional(Schema.Int.check(Schema.isGreaterThan(0))).annotate({
+@@ -306,6 +309,7 @@
+ 
+   return {
+     ...input,
++    settings: input.settings ?? true,
+     attention: {
+       notifications: input.attention?.notifications ?? false,
+       sound: input.attention?.sound ?? false,
+@@ -356,6 +360,7 @@
+   const apply = (info: Info) => setConfig(reconcile(resolve(info, props.options ?? { terminalSuspend: true })))
+   const update = async (update: (draft: any) => void) => {
+     if (!host) throw new Error("Config updates are not available")
++    if (!config.settings) return host.get()
+     const info = await host.update(update)
+     apply(info)
+     return info
+diff -ruN old/packages/tui/src/mini/footer.command.tsx new/packages/tui/src/mini/footer.command.tsx
+--- old/packages/tui/src/mini/footer.command.tsx	2026-12-02 01:26:10.114374539 +0000
++++ new/packages/tui/src/mini/footer.command.tsx	2026-12-02 01:29:55.679487484 +0000
+@@ -412,6 +412,7 @@
+   clearShortcut?: string
+   mono?: boolean
+ }) {
++  const config = Config.useConfig()
+   const activeSubagentCount = createMemo(() => props.subagents().filter((item) => item.status === "running").length)
+   const entries = createMemo<CommandEntry[]>(() => {
+     const session: CommandEntry[] = [
+@@ -513,13 +514,17 @@
+         footer: props.clearShortcut,
+         keywords: "clear screen cls redraw",
+       },
+-      {
+-        action: "settings",
+-        category: "System",
+-        display: "Settings",
+-        footer: "/settings",
+-        keywords: "/settings settings preferences configuration",
+-      },
++      ...(!config.data.settings
++        ? []
++        : [
++            {
++              action: "settings" as const,
++              category: "System",
++              display: "Settings",
++              footer: "/settings",
++              keywords: "/settings settings preferences configuration",
++            },
++          ]),
+       { action: "exit", category: "System", display: "Exit", footer: "/exit", keywords: "/exit exit" },
+     ]
+   })
