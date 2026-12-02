@@ -4,6 +4,8 @@
   nix-update,
   nixd,
   nvfetcher,
+  nodejs,
+  pnpm,
   wireguard-tools,
 }:
 mkShell {
@@ -16,6 +18,9 @@ mkShell {
     nix-update
     # Update sources
     nvfetcher
+    # Type-check OpenCode plugins
+    nodejs
+    pnpm
     # Wireguard
     wireguard-tools
   ];

@@ -7,6 +7,7 @@
     catppuccin
     cli-apps
     lsd
+    oomd
     ooo
     secrets
     users

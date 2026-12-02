@@ -4,15 +4,36 @@
   pkgs,
   ...
 }:
+let
+  agentsPlugin = pkgs.runCommand "opencode-agents-plugin" { } ''
+    mkdir -p $out
+    cp -r ${./plugins/agents}/. $out/
+    rm -rf $out/node_modules
+    chmod +x $out/agents-shell.sh
+    ln -s agents-shell.sh $out/bash
+    ln -s agents-shell.sh $out/sh
+    ln -s agents-shell.sh $out/zsh
+  '';
+in
 {
   programs.opencode = {
     enable = true;
     context = ./AGENTS.md;
     extraPackages = with pkgs; [ systemd ];
 
-    cli.attention = {
-      notifications = true;
-      sound = true;
+    cli = {
+      attention = {
+        notifications = true;
+        sound = true;
+      };
+      session = {
+        image_preview = true;
+        scrollbar = true;
+        verbosity = "low";
+      };
+      tabs = {
+        layout = "vertical";
+      };
     };
 
     settings = {
@@ -43,7 +64,7 @@
         };
       };
 
-      plugins = [ "opencode-sleep-inhibitor" ];
+      plugins = [ "${agentsPlugin}" ];
 
       skills =
         let
@@ -80,6 +101,8 @@
     };
     Service = {
       Type = "simple";
+      Slice = "agents.slice";
+      OOMPolicy = "continue";
       ExecStartPre = lib.mkIf (config.ooo.opencode.passwordFile != null) (
         pkgs.writeShellScript "opencode-service-pre" ''
           password=$(cat "${config.ooo.opencode.passwordFile}")

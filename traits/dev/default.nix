@@ -1,6 +1,7 @@
 { modules, ... }:
 {
   modules = with modules; [
+    agents
     android
     direnv
     docker
