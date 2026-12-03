@@ -34,7 +34,7 @@
             M.secondary_browser = M.launch .. " chromium-browser.desktop"
             M.file_explorer = M.terminal .. " yazi.desktop"
             M.editor = M.terminal .. " nvim.desktop"
-            M.discord = M.launch .. " vesktop.desktop"
+            M.discord = M.launch .. " discord.desktop"
 
             M.grimblast_copy = M.grimblast .. " copy"
             M.grimblast_copy_area = M.grimblast .. " copy area"
