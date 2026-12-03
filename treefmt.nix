@@ -33,6 +33,8 @@
   settings = {
     excludes = [
       "_sources/*"
+      "**/*.lock"
+      "**/pnpm-lock.yaml"
     ];
 
     formatter.shfmt.includes = [ "*.zsh" ];
