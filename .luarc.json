@@ -1,4 +1,4 @@
 {
-  "runtime.version": "LuaJIT",
-  "workspace.library": ["/run/current-system/sw/share/hypr/stubs"]
+    "runtime.version": "LuaJIT",
+    "workspace.library": ["/run/current-system/sw/share/hypr/stubs"]
 }

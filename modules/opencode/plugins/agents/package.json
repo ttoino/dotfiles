@@ -1,16 +1,16 @@
 {
-  "name": "opencode-agents-plugin",
-  "version": "0.0.1",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "check": "tsc --noEmit"
-  },
-  "devDependencies": {
-    "@opencode/plugin": "^2.4.3",
-    "@types/node": "^26.6.11",
-    "effect": "^4.1.7",
-    "typescript": "^7.0.2"
-  },
-  "packageManager": "pnpm@12.25.1"
+    "name": "opencode-agents-plugin",
+    "version": "0.0.1",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "check": "tsc --noEmit"
+    },
+    "devDependencies": {
+        "@opencode/plugin": "^2.4.3",
+        "@types/node": "^26.6.11",
+        "effect": "^4.1.7",
+        "typescript": "^7.0.2"
+    },
+    "packageManager": "pnpm@12.25.1"
 }

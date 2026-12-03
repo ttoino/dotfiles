@@ -4,7 +4,7 @@
   programs = {
     nixfmt.enable = true;
 
-    prettier.enable = true;
+    oxfmt.enable = true;
 
     ruff-check = {
       enable = true;
@@ -34,6 +34,7 @@
     excludes = [
       "_sources/*"
       "**/*.lock"
+      "**/package-lock.json"
       "**/pnpm-lock.yaml"
     ];
 
