@@ -68,17 +68,14 @@ in
       };
 
       options = {
-        termguicolors = true;
-        signcolumn = "yes";
-        splitbelow = true;
-        splitright = true;
+        colorcolumn = "80";
         updatetime = 250;
         mouse = "a";
       };
 
-      luaConfigPost = ''
-        vim.opt.colorcolumn = "80"
+      additionalRuntimePaths = [ "${pkgs.vim-spell-pt}" ];
 
+      luaConfigPost = ''
         Snacks.toggle.option("spell", { name = "Spelling" }):map("<leader>us")
         Snacks.toggle.option("wrap", { name = "Wrap" }):map("<leader>uw")
         Snacks.toggle.option("relativenumber", { name = "Relative Number" }):map("<leader>uL")
@@ -100,6 +97,15 @@ in
         lightbulb.enable = true;
         lspkind.enable = true;
         trouble.enable = true;
+
+        # LazyVim-style goto keys, buffer-local on LSP attach
+        mappings = {
+          goToDefinition = "gd";
+          goToDeclaration = "gD";
+          goToType = "gy";
+          listImplementations = "gi";
+          listReferences = "gr";
+        };
       };
 
       autocomplete.blink-cmp = {
@@ -145,7 +151,6 @@ in
         (n "<leader>ff" "Snacks.picker.files()" "Find Files")
         (n "<leader>fg" "Snacks.picker.git_files()" "Find Git Files")
         (n "<leader>fr" "Snacks.picker.recent()" "Recent Files")
-        (n "<leader>sg" "Snacks.picker.grep()" "Grep")
         (nx "<leader>sw" "Snacks.picker.grep_word()" "Grep word/selection")
         (n "<leader>sb" "Snacks.picker.lines()" "Buffer Lines")
         (n "<leader>ss" "Snacks.picker.lsp_symbols()" "LSP Symbols")

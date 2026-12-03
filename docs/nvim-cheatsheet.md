@@ -20,25 +20,25 @@
 
 Inside any picker: <kbd>⌃s</kbd> split, <kbd>⌃v</kbd> vsplit, <kbd>⌃t</kbd> tab, <kbd>⎋</kbd> close, <kbd>↵</kbd> open.
 
-## LSP (nvf defaults — <kbd>␣</kbd>&thinsp;<kbd>l</kbd>&thinsp;<kbd>\*</kbd>)
+## LSP (buffer-local, active with an attached server)
 
-| Key                                                                                                         | Action                                    |
-| ----------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| <kbd>g</kbd>&thinsp;<kbd>d</kbd> / <kbd>g</kbd>&thinsp;<kbd>D</kbd>                                         | Go to definition / declaration            |
-| <kbd>g</kbd>&thinsp;<kbd>i</kbd>                                                                            | Go to implementation                      |
-| <kbd>g</kbd>&thinsp;<kbd>y</kbd>                                                                            | Go to type definition                     |
-| <kbd>g</kbd>&thinsp;<kbd>r</kbd>                                                                            | References                                |
-| <kbd>K</kbd>                                                                                                | Hover doc                                 |
-| <kbd>⌃k</kbd>                                                                                               | Signature help                            |
-| <kbd>␣</kbd>&thinsp;<kbd>l</kbd>&thinsp;<kbd>a</kbd>                                                        | Code action                               |
-| <kbd>␣</kbd>&thinsp;<kbd>l</kbd>&thinsp;<kbd>r</kbd>                                                        | Rename symbol                             |
-| <kbd>␣</kbd>&thinsp;<kbd>l</kbd>&thinsp;<kbd>f</kbd>                                                        | Format buffer (also auto-formats on save) |
-| <kbd>␣</kbd>&thinsp;<kbd>l</kbd>&thinsp;<kbd>h</kbd>                                                        | Hover                                     |
-| <kbd>␣</kbd>&thinsp;<kbd>l</kbd>&thinsp;<kbd>S</kbd>                                                        | Document symbols                          |
-| <kbd>␣</kbd>&thinsp;<kbd>l</kbd>&thinsp;<kbd>w</kbd>&thinsp;<kbd>s</kbd>                                    | Workspace symbols                         |
-| <kbd>␣</kbd>&thinsp;<kbd>l</kbd>&thinsp;<kbd>e</kbd>                                                        | Show line diagnostics (float)             |
-| <kbd>␣</kbd>&thinsp;<kbd>l</kbd>&thinsp;<kbd>n</kbd> / <kbd>␣</kbd>&thinsp;<kbd>l</kbd>&thinsp;<kbd>p</kbd> | Next / prev diagnostic                    |
-| <kbd>␣</kbd>&thinsp;<kbd>l</kbd>&thinsp;<kbd>t</kbd>&thinsp;<kbd>f</kbd>                                    | Toggle format-on-save                     |
+| Key                                                                                                                                                 | Action                                    |
+| --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| <kbd>g</kbd>&thinsp;<kbd>d</kbd> / <kbd>g</kbd>&thinsp;<kbd>D</kbd>                                                                                 | Go to definition / declaration            |
+| <kbd>g</kbd>&thinsp;<kbd>i</kbd>                                                                                                                    | Go to implementation                      |
+| <kbd>g</kbd>&thinsp;<kbd>y</kbd>                                                                                                                    | Go to type definition                     |
+| <kbd>g</kbd>&thinsp;<kbd>r</kbd>                                                                                                                    | References                                |
+| <kbd>K</kbd>                                                                                                                                        | Hover doc                                 |
+| <kbd>⌃s</kbd> (insert) / <kbd>␣</kbd>&thinsp;<kbd>l</kbd>&thinsp;<kbd>s</kbd>                                                                       | Signature help                            |
+| <kbd>␣</kbd>&thinsp;<kbd>l</kbd>&thinsp;<kbd>a</kbd>                                                                                                | Code action                               |
+| <kbd>␣</kbd>&thinsp;<kbd>l</kbd>&thinsp;<kbd>n</kbd>                                                                                                | Rename symbol                             |
+| <kbd>␣</kbd>&thinsp;<kbd>l</kbd>&thinsp;<kbd>f</kbd>                                                                                                | Format buffer (also auto-formats on save) |
+| <kbd>␣</kbd>&thinsp;<kbd>l</kbd>&thinsp;<kbd>h</kbd>                                                                                                | Hover                                     |
+| <kbd>␣</kbd>&thinsp;<kbd>l</kbd>&thinsp;<kbd>S</kbd>                                                                                                | Document symbols                          |
+| <kbd>␣</kbd>&thinsp;<kbd>l</kbd>&thinsp;<kbd>w</kbd>&thinsp;<kbd>s</kbd>                                                                            | Workspace symbols                         |
+| <kbd>␣</kbd>&thinsp;<kbd>l</kbd>&thinsp;<kbd>e</kbd>                                                                                                | Show line diagnostics (float)             |
+| <kbd>␣</kbd>&thinsp;<kbd>l</kbd>&thinsp;<kbd>g</kbd>&thinsp;<kbd>n</kbd> / <kbd>␣</kbd>&thinsp;<kbd>l</kbd>&thinsp;<kbd>g</kbd>&thinsp;<kbd>p</kbd> | Next / prev diagnostic                    |
+| <kbd>␣</kbd>&thinsp;<kbd>l</kbd>&thinsp;<kbd>t</kbd>&thinsp;<kbd>f</kbd>                                                                            | Toggle format-on-save                     |
 
 ## LSP via snacks pickers
 
@@ -77,9 +77,10 @@ Gitsigns (hunks, <kbd>␣</kbd>&thinsp;<kbd>h</kbd>&thinsp;<kbd>\*</kbd>):
 | <kbd>␣</kbd>&thinsp;<kbd>h</kbd>&thinsp;<kbd>s</kbd>                | Stage hunk       |
 | <kbd>␣</kbd>&thinsp;<kbd>h</kbd>&thinsp;<kbd>r</kbd>                | Reset hunk       |
 | <kbd>␣</kbd>&thinsp;<kbd>h</kbd>&thinsp;<kbd>R</kbd>                | Reset buffer     |
-| <kbd>␣</kbd>&thinsp;<kbd>h</kbd>&thinsp;<kbd>p</kbd>                | Preview hunk     |
+| <kbd>␣</kbd>&thinsp;<kbd>h</kbd>&thinsp;<kbd>P</kbd>                | Preview hunk     |
 | <kbd>␣</kbd>&thinsp;<kbd>h</kbd>&thinsp;<kbd>b</kbd>                | Blame line       |
-| <kbd>␣</kbd>&thinsp;<kbd>h</kbd>&thinsp;<kbd>D</kbd>                | Diff this ~ file |
+| <kbd>␣</kbd>&thinsp;<kbd>h</kbd>&thinsp;<kbd>d</kbd>                | Diff this        |
+| <kbd>␣</kbd>&thinsp;<kbd>h</kbd>&thinsp;<kbd>D</kbd>                | Diff project     |
 | <kbd>␣</kbd>&thinsp;<kbd>t</kbd>&thinsp;<kbd>d</kbd>                | Toggle deleted   |
 
 ## GitHub (snacks.gh — needs `gh auth login`)
@@ -147,17 +148,23 @@ Signature help shows automatically (blink's builtin signature feature).
 
 ## Languages (auto LSP + format-on-save + treesitter + extra diagnostics)
 
-| Lang                            | LSP                                        | Formatter                         |
-| ------------------------------- | ------------------------------------------ | --------------------------------- |
-| Nix                             | nil                                        | nixfmt                            |
-| TS/JS                           | typescript-language-server                 | prettierd (+ ts-error-translator) |
-| Python                          | basedpyright + ruff                        | ruff                              |
-| Rust                            | rust-analyzer (rustaceanvim) + crates-nvim | rustfmt                           |
-| C/C++                           | clangd                                     | clang-format                      |
-| Lua                             | lua-language-server                        | stylua                            |
-| Bash                            | bash-language-server                       | shfmt                             |
-| HTML/CSS/Svelte                 | built-in LSPs                              | —                                 |
-| Docker/YAML/TOML/Typst/Markdown | built-in LSPs                              | —                                 |
+| Lang     | LSP                                        | Formatter                        |
+| -------- | ------------------------------------------ | -------------------------------- |
+| Nix      | nil                                        | nixfmt                           |
+| TS/JS    | typescript-language-server                 | prettier (+ ts-error-translator) |
+| Python   | basedpyright + ruff                        | ruff                             |
+| Rust     | rust-analyzer (rustaceanvim) + crates-nvim | rustfmt                          |
+| C/C++    | clangd                                     | clang-format                     |
+| Lua      | lua-language-server                        | stylua                           |
+| Bash     | bash-language-server                       | shfmt                            |
+| HTML     | superhtml                                  | superhtml                        |
+| CSS      | vscode-css-language-server                 | prettier                         |
+| Svelte   | svelte-language-server                     | prettier                         |
+| Docker   | docker-language-server                     | dockerfmt                        |
+| YAML     | yaml-language-server                       | prettier                         |
+| TOML     | taplo                                      | taplo                            |
+| Typst    | tinymist                                   | typstyle                         |
+| Markdown | marksman                                   | deno                             |
 
 ## Useful `:` commands
 
