@@ -37,25 +37,6 @@
         };
       };
     };
-
-    university = {
-      address = "up202007145@up.pt";
-      realName = "João Pereira";
-      flavor = "outlook.office365.com";
-
-      offlineimap = {
-        enable = true;
-
-        extraConfig.remote = {
-          oauth2_request_url = "https://login.microsoftonline.com/common/oauth2/v2.0/token";
-          oauth2_client_id_eval = "get_secret('${config.age.secrets.email-outlook-client-id.path}')";
-          oauth2_client_secret_eval = "get_secret('${config.age.secrets.email-outlook-client-secret.path}')";
-          oauth2_refresh_token_eval = "get_secret('${config.age.secrets.email-university-refresh-token.path}')";
-
-          folderfilter = "lambda folder: not folder.startswith('Calendar') and not folder.startswith('Contacts')";
-        };
-      };
-    };
   };
 
   age.secrets = {
@@ -67,6 +48,5 @@
 
     email-personal-outlook-refresh-token.rekeyFile = ./personal_outlook_refresh_token.age;
     email-personal-gmail-refresh-token.rekeyFile = ./personal_gmail_refresh_token.age;
-    email-university-refresh-token.rekeyFile = ./university_refresh_token.age;
   };
 }
