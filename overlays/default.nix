@@ -1,4 +1,10 @@
-{ inputs, packages, ... }:
+{
+  inputs,
+  lib,
+  packages,
+  patches,
+  ...
+}:
 [
   inputs.agenix-rekey.overlays.default
   inputs.nix4vscode.overlays.default
@@ -25,15 +31,15 @@
 
       dependencies = oldAttrs.dependencies ++ [ final.python3Packages.uritools ];
     });
-
-    lsd = prev.lsd.overrideAttrs (oldAttrs: {
-      patches = (oldAttrs.patches or [ ]) ++ [ ../patches/lsd/skip-default-icons.patch ];
-    });
-
-    opencode = prev.opencode.overrideAttrs (oldAttrs: {
-      patches = (oldAttrs.patches or [ ]) ++ [
-        ../patches/opencode/no-ui-settings.patch
-      ];
-    });
   })
+
+  (
+    final: prev:
+    lib.attrsets.mapAttrs (
+      name: files:
+      prev.${name}.overrideAttrs (oldAttrs: {
+        patches = (oldAttrs.patches or [ ]) ++ files;
+      })
+    ) patches
+  )
 ]

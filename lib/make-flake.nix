@@ -26,6 +26,22 @@ let
       getDirectories path
     );
 
+  getPatches =
+    path:
+    lib.attrsets.mapAttrs (
+      name: value:
+      let
+        dir = path + "/${name}";
+      in
+      map (name: dir + "/${name}") (
+        builtins.attrNames (
+          lib.attrsets.filterAttrs (
+            name: type: (lib.strings.hasSuffix ".patch" name) && (type == "regular")
+          ) (builtins.readDir dir)
+        )
+      )
+    ) (getDirectories path);
+
   join = lib.foldl' (
     acc: set:
     acc
@@ -69,6 +85,8 @@ let
 
   mergeLayers = lib.zipAttrsWith (name: join);
 
+  mergeLists = lib.zipAttrsWith (_: lib.concatLists);
+
   # A name defined in two layers is an error
   mergeUnique =
     what:
@@ -108,6 +126,7 @@ let
     traits = mergeLayers (map (getModules args) (dirsOf "traits"));
     overlays = lib.concatMap (dir: import dir args) (dirsOf "overlays");
     packages = pkgs: mergeUnique "packages" (map (dir: getPackages dir pkgs) (dirsOf "packages"));
+    patches = mergeLists (map getPatches (dirsOf "patches"));
   };
 
   nixosConfigurations = makeHosts args (getModules args "${top}/hosts");
