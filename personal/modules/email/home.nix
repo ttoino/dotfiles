@@ -20,6 +20,26 @@
           folderfilter = "lambda folder: not folder.startswith('Calendar') and not folder.startswith('Contacts')";
         };
       };
+
+      passwordCommand = [
+        "python3"
+        "~/.config/email/oauth-token.py"
+        "https://login.microsoftonline.com/common/oauth2/v2.0/token"
+        config.age.secrets.email-outlook-client-id.path
+        config.age.secrets.email-outlook-client-secret.path
+        config.age.secrets.email-personal-outlook-refresh-token.path
+      ];
+
+      aerc = {
+        enable = true;
+        smtpAuth = "xoauth2";
+      };
+
+      folders = {
+        inbox = "Inbox";
+        sent = "Sent";
+        drafts = "Drafts";
+      };
     };
 
     personal_gmail = {
@@ -35,6 +55,26 @@
           oauth2_client_secret_eval = "get_secret('${config.age.secrets.email-google-client-secret.path}')";
           oauth2_refresh_token_eval = "get_secret('${config.age.secrets.email-personal-gmail-refresh-token.path}')";
         };
+      };
+
+      passwordCommand = [
+        "python3"
+        "~/.config/email/oauth-token.py"
+        "https://oauth2.googleapis.com/token"
+        config.age.secrets.email-google-client-id.path
+        config.age.secrets.email-google-client-secret.path
+        config.age.secrets.email-personal-gmail-refresh-token.path
+      ];
+
+      aerc = {
+        enable = true;
+        smtpAuth = "xoauth2";
+      };
+
+      folders = {
+        inbox = "INBOX";
+        sent = "[Gmail].Sent Mail";
+        drafts = "[Gmail].Drafts";
       };
     };
   };
