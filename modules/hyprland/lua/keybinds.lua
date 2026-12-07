@@ -73,7 +73,7 @@ local function bindMoveOrPip(direction)
         if rules.isPip(window) then
             rules.movePip(direction)
         else
-            hl.dispatch(hl.dsp.window.move({ direction }))
+            hl.dispatch(hl.dsp.window.move({ direction = direction }))
         end
     end)
 end
@@ -96,6 +96,15 @@ for i = 1, 10 do
         hl.dsp.window.move({ workspace = i })
     )
 end
+
+-- Move workspace to monitor
+hl.bind(mainMod .. " + ALT + left", hl.dsp.workspace.move({ monitor = "left" }))
+hl.bind(
+    mainMod .. " + ALT + right",
+    hl.dsp.workspace.move({ monitor = "right" })
+)
+hl.bind(mainMod .. " + ALT + up", hl.dsp.workspace.move({ monitor = "up" }))
+hl.bind(mainMod .. " + ALT + down", hl.dsp.workspace.move({ monitor = "down" }))
 
 -- Scroll workspaces
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
