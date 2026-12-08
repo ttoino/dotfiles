@@ -89,8 +89,9 @@ personal/              # The personal layer, see Layers
 
 ### Layers
 
-`lib.makeFlake` builds a flake out of **layers**, base first. A layer is a flake or a
-directory with this repository's layout. This flake has two:
+`lib.makeFlake` builds a flake out of **layers**, base first. A layer is a directory
+with this repository's layout, and the base is always this repository. This flake has
+two:
 
 - the repository root: generic modules, traits, packages and shells, with nothing
   specific to me in them (no accounts, secrets, keys or domains)
@@ -98,14 +99,14 @@ directory with this repository's layout. This flake has two:
   SSH keys, `ooo.domain`, ...)
 
 ```nix
-lib.makeFlake [ self "${self}/personal" ]
+lib.makeFlake self [ ./personal ]
 ```
 
 Another flake builds its own hosts on the generic modules by taking this one as an
 input and replacing the personal layer with its own:
 
 ```nix
-outputs = { self, public, ... }: public.lib.makeFlake [ public self ];
+outputs = { self, public, ... }: public.lib.makeFlake self [ ./. ];
 ```
 
 - A module or trait defined in more than one layer is **extended** by the later
@@ -116,7 +117,11 @@ outputs = { self, public, ... }: public.lib.makeFlake [ public self ];
   an error. `overlays/default.nix` of every layer is applied in layer order.
 - `hosts/` only comes from the last layer.
 - The formatter comes from the base layer's `treefmt.nix`.
-- Modules get the inputs of every flake layer; `inputs.self` is the last flake layer.
+- Layers are paths, not strings like `"${self}/personal"`, so a file used in a
+  derivation (a patch, for instance) is copied on its own instead of pulling in the
+  whole repository.
+- Modules get this flake's inputs and those of the flake passed as `self`, which is
+  also `inputs.self`.
 - `makeFlake` returns `lib`, `nixosConfigurations`, `agenix-rekey`, `packages`,
   `devShells` and `formatter`.
 - Nothing in an earlier layer may refer to a later one. When a later layer needs to

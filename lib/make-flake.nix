@@ -1,4 +1,4 @@
-{ lib }:
+{ lib, inputs }:
 let
   pathsByName =
     path: name:
@@ -105,23 +105,14 @@ let
     "x86_64-linux"
   ];
 in
-layers:
+self: layers:
 let
-  base = builtins.head layers;
-  top = lib.last layers;
-  flakes = builtins.filter (layer: builtins.isAttrs layer && layer ? inputs) layers;
-
-  dirsOf = what: builtins.filter builtins.pathExists (map (layer: "${layer}/${what}") layers);
-
-  inputs =
-    lib.foldl' (acc: flake: acc // builtins.removeAttrs flake.inputs [ "self" ]) { } flakes
-    // {
-      self = lib.last flakes;
-    };
+  dirsOf =
+    what: builtins.filter builtins.pathExists (map (layer: layer + "/${what}") ([ ../. ] ++ layers));
 
   args = {
-    inherit inputs;
-    lib = import ./. { inherit lib; };
+    inputs = inputs // self.inputs // { inherit self; };
+    lib = import ./. { inherit lib inputs; };
     modules = mergeLayers (map (getModules args) (dirsOf "modules"));
     traits = mergeLayers (map (getModules args) (dirsOf "traits"));
     overlays = lib.concatMap (dir: import dir args) (dirsOf "overlays");
@@ -129,7 +120,7 @@ let
     patches = mergeLists (map getPatches (dirsOf "patches"));
   };
 
-  nixosConfigurations = makeHosts args (getModules args "${top}/hosts");
+  nixosConfigurations = makeHosts args (getModules args (lib.last layers + "/hosts"));
 
   perSystem =
     f:
@@ -141,21 +132,21 @@ in
   inherit (args) lib;
   inherit nixosConfigurations;
 
-  agenix-rekey = inputs.agenix-rekey.configure {
-    userFlake = inputs.self;
+  agenix-rekey = args.inputs.agenix-rekey.configure {
+    userFlake = args.inputs.self;
     inherit nixosConfigurations;
   };
 }
 // perSystem (
   system:
   let
-    pkgs = import inputs.nixpkgs {
+    pkgs = import args.inputs.nixpkgs {
       inherit system;
       inherit (args) overlays;
     };
   in
   {
-    formatter = (inputs.treefmt-nix.lib.evalModule pkgs "${base}/treefmt.nix").config.build.wrapper;
+    formatter = (args.inputs.treefmt-nix.lib.evalModule pkgs ../treefmt.nix).config.build.wrapper;
 
     packages = args.packages pkgs;
 

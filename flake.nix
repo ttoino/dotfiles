@@ -54,11 +54,12 @@
 
   outputs =
     { self, nixpkgs, ... }:
+    let
+      lib = import ./lib {
+        inherit (self) inputs;
+        inherit (nixpkgs) lib;
+      };
+    in
     # Generic modules, then my hosts and settings
-    (import ./lib { inherit (nixpkgs) lib; }).makeFlake [
-      self
-      # Not ./personal, which is copied to its own store path that agenix-rekey
-      # can't map back to this repository
-      "${self}/personal"
-    ];
+    lib.makeFlake self [ ./personal ];
 }
