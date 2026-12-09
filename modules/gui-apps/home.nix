@@ -1,24 +1,17 @@
 { pkgs, ... }:
 {
   programs = {
-    chromium.enable = true; # Web browser
     discord.enable = true; # Discord client
     firefox.enable = true; # Web browser
     imv.enable = true; # Image viewer
-    libreoffice.enable = true; # Office suite
     mpv.enable = true; # Video/audio player
-    obs-studio.enable = true; # Screen recording/streaming
     zathura.enable = true; # PDF reader
   };
 
   home.packages = with pkgs; [
-    blender # 3D modeling
     blueman # Bluetooth manager
     d-spy # D-Bus inspector
     gimp3 # Image editor
-    hunspell # Spell checker
-    hunspellDicts.pt_PT # Portuguese spell checker
-    jellyfin-desktop # Jellyfin media player
     pavucontrol # Volume control
     wdisplays # Display configuration
   ];
