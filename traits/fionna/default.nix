@@ -7,5 +7,6 @@
     hyprland
     hyprlock
     hyprpaper
+    udiskie
   ];
 }
