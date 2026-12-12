@@ -2,6 +2,7 @@
 {
   modules = with modules; [
     agents
+    dev-apps
     direnv
     docker
     docs

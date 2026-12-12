@@ -7,6 +7,7 @@
     hyprland
     hyprlock
     hyprpaper
+    settings-apps
     udiskie
   ];
 }

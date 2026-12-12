@@ -9,11 +9,7 @@
   };
 
   home.packages = with pkgs; [
-    blueman # Bluetooth manager
-    d-spy # D-Bus inspector
     gimp3 # Image editor
-    pavucontrol # Volume control
-    wdisplays # Display configuration
   ];
 
   xdg.mimeApps = {
