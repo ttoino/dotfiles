@@ -8,6 +8,7 @@
     kitty
     mopidy
     mpris
+    network-manager
     printing
     proxy
     rescrobbled
