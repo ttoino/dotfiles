@@ -8,6 +8,7 @@
     docs
     git
     neovim
+    nix-ld
     opencode
     vscode
     ssh

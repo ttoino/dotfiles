@@ -48,9 +48,6 @@
 
   hardware.enableAllFirmware = true;
 
-  # Security
-  security.polkit.enable = true;
-
   # Timezone
   time.timeZone = lib.mkDefault "Europe/Lisbon";
 
@@ -61,10 +58,4 @@
       # LC_* variables
     };
   };
-
-  # Bluetooth
-  hardware.bluetooth.enable = true;
-
-  # Nix-ld
-  programs.nix-ld.enable = true;
 }

@@ -1,6 +1,7 @@
 { modules, ... }:
 {
   modules = with modules; [
+    bluetooth
     cursor
     fonts
     gdm
