@@ -24,7 +24,8 @@ in
 {
   programs.opencode = {
     enable = true;
-    context = ./AGENTS.md;
+    # Text, so other modules and layers can add their sections after it
+    context = builtins.readFile ./context.md;
     # The shell wrapper loads .envrc files, which needs direnv and nix-direnv's nix
     extraPackages = [
       pkgs.systemd
@@ -101,7 +102,8 @@ in
           "${mattpocock}/skills/engineering/tdd"
           "${mattpocock}/skills/productivity/grilling"
           "${mattpocock}/skills/productivity/writing-for-agents"
-        ];
+        ]
+        ++ map (name: ./skills + "/${name}") (builtins.attrNames (builtins.readDir ./skills));
     };
   };
 

@@ -139,6 +139,13 @@ outputs = { self, public, ... }: public.lib.makeFlake self [ ./. ];
 - Add an `ooo` option only when several modules or layers need the value; a value
   used once is set directly by the personal override of that module.
 
+### Module guides
+
+Some modules have an `AGENTS.md` of their own, for details that only matter when
+editing them:
+
+- `modules/opencode`: how OpenCode's guide is assembled from several modules
+
 ### Shells
 
 `shells/<name>/default.nix` are `callPackage` files. `shells/default` is
@@ -204,7 +211,7 @@ settings = (import ./options.nix) // (import ./keybinds.nix) // (import ./rules.
   store paths in the script, and values from Nix are passed as arguments.
 - Other files get values from Nix as a generated line or table in front of the file
   (`lib.generators.toLua`), or as `@placeholder@` filled in with
-  `builtins.replaceStrings` when nothing else fits, as in `modules/opencode/AGENTS.md`.
+  `builtins.replaceStrings` when nothing else fits, as in `modules/opencode/context.md`.
 - Two things stay in Nix: configuration that is mostly generated from Nix values,
   and the build steps of a derivation.
 

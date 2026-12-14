@@ -1,31 +1,8 @@
-# Global Agent Guide
+# OpenCode
 
-## Environment
-
-This machine runs **NixOS**. Many binaries commonly available on other Linux distributions are not installed globally. When you need a tool or package that is not available:
-
-- Use `nix-shell -p <package>` or `nix run nixpkgs#<package>` to temporarily access it
-- Prefer your own built-in tools when possible
-- Do not assume standard POSIX tools beyond the very basics are present
-
-## Commit Style
-
-Use the following commit message conventions:
-
-- Imperative mood
-- Sentence case, no trailing period
-- Present tense
-- Concise and descriptive
-- Common verbs: `Add`, `Remove`, `Fix`, `Use`, `Update`, `Move`, `Show`, `Make`, `Set`, `Switch`, `Restructure`, `Migrate`, `Format`, `Get`, `List`, `Regenerate`, `Upgrade`, `Bump`, `Apply`
-
-## Skills
-
-Always use a **skill** whenever one is available for the task at hand. Skills provide specialized, accurate instructions for specific domains.
-
-## MCP Servers
-
-Always use an **MCP server** whenever one is available for the task at hand. MCP servers provide specialized tools and integrations for specific domains.
-
-## Git Safety
-
-**Always ask for explicit permission before running `git commit`, `git push`, or any other git mutation command.** Never assume it is okay to commit or push changes without the user explicitly confirming.
+OpenCode's `AGENTS.md` is text joined from several modules: the general guide in
+`modules/opencode/context.md`, then sections ordered with `lib.mkOrder`, ending with
+later layers' `lib.mkAfter` additions. Keep long content in `.md` files (with
+`@placeholders@` filled by `builtins.replaceStrings`) so it is formatted and linted.
+These files are named `context.md`, not `AGENTS.md`, because harnesses load any
+`AGENTS.md` near the files they read as rules for this repository.

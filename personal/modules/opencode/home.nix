@@ -1,8 +1,10 @@
-{ config, ... }:
+{ config, lib, ... }:
 let
   toOpencodeEnvPath = secret: "{file:${builtins.replaceStrings [ "\${" ] [ "{env:" ] secret.path}}";
 in
 {
+  programs.opencode.context = lib.mkAfter (builtins.readFile ./context.md);
+
   programs.opencode.settings = {
     mcp.servers = {
       github = {
