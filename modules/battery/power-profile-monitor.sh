@@ -20,5 +20,5 @@ dbus-monitor --system "type='signal',path='/org/freedesktop/UPower/PowerProfiles
       active = 0
     }
   ' | while read -r profile; do
-    notify "$profile"
-done
+        notify "$profile"
+    done
