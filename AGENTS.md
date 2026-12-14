@@ -139,6 +139,14 @@ outputs = { self, public, ... }: public.lib.makeFlake self [ ./. ];
 - Add an `ooo` option only when several modules or layers need the value; a value
   used once is set directly by the personal override of that module.
 
+### Shells
+
+`shells/<name>/default.nix` are `callPackage` files. `shells/default` is
+`nix develop`; the others are project toolchains, loaded from an `.envrc` with
+`use ooo <name>...` (`mkenvrc <name>...` writes one). Toolchains come from these
+shells, never from `home.packages`. Prefer `mkShellNoCC` unless the toolchain needs a
+C compiler. A git hook copies the main worktree's `.envrc` into each new worktree.
+
 ## Nix Code Style
 
 ### Formatter

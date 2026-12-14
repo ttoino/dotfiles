@@ -25,7 +25,14 @@ in
   programs.opencode = {
     enable = true;
     context = ./AGENTS.md;
-    extraPackages = with pkgs; [ systemd ];
+    # The shell wrapper loads .envrc files, which needs direnv and nix-direnv's nix
+    extraPackages = [
+      pkgs.systemd
+    ]
+    ++ lib.optionals config.programs.direnv.enable [
+      config.programs.direnv.package
+      pkgs.nix
+    ];
 
     cli = {
       attention = {
