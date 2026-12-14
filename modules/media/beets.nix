@@ -40,71 +40,71 @@ in
 
   system.activationScripts.beets =
     let
-      cfg = lib.generators.toYAML { } {
-        directory = "/data/media/music/tagged";
+      configFile = pkgs.writeText "beets-config.yaml" (
+        lib.generators.toYAML { } {
+          directory = "/data/media/music/tagged";
 
-        plugins = [
-          "embedart"
-          "fetchart"
-          "fetchartist"
-          "lastgenre"
-          "musicbrainz"
-        ];
+          plugins = [
+            "embedart"
+            "fetchart"
+            "fetchartist"
+            "lastgenre"
+            "musicbrainz"
+          ];
 
-        import = {
-          write = true;
-          copy = true;
-          resume = true;
-          incremental = true;
-          incremental_skip_later = true;
-          from_scratch = false;
-          log = "/var/lib/beets/log.log";
-        };
-
-        match = {
-          max_rec = {
-            album = "medium";
-            artist = "medium";
-            missing_tracks = "medium";
-            unmatched_tracks = "medium";
+          import = {
+            write = true;
+            copy = true;
+            resume = true;
+            incremental = true;
+            incremental_skip_later = true;
+            from_scratch = false;
+            log = "/var/lib/beets/log.log";
           };
-          preferred = {
-            countries = [
-              "XW"
-              "US"
-              "GB|UK"
-              "KR"
-            ];
-            media = [ "Digital Media|File" ];
-            original_year = true;
+
+          match = {
+            max_rec = {
+              album = "medium";
+              artist = "medium";
+              missing_tracks = "medium";
+              unmatched_tracks = "medium";
+            };
+            preferred = {
+              countries = [
+                "XW"
+                "US"
+                "GB|UK"
+                "KR"
+              ];
+              media = [ "Digital Media|File" ];
+              original_year = true;
+            };
+            strong_rec_thresh = 0.4;
           };
-          strong_rec_thresh = 0.4;
-        };
 
-        embedart = {
-          remove_art_file = true;
-        };
+          embedart = {
+            remove_art_file = true;
+          };
 
-        fetchart = {
-          enforce_ratio = true;
-        };
+          fetchart = {
+            enforce_ratio = true;
+          };
 
-        fetchartist = {
-          filename = "cover";
-        };
+          fetchartist = {
+            filename = "cover";
+          };
 
-        lastgenre = {
-          force = true;
-        };
+          lastgenre = {
+            force = true;
+          };
+        }
+      );
+
+      setup = pkgs.writeShellApplication {
+        name = "beets-setup";
+        runtimeInputs = [ pkgs.coreutils ];
+        text = builtins.readFile ./beets-setup.sh;
       };
     in
-    ''
-      mkdir -p /var/lib/beets/.config/beets
-      cat >/var/lib/beets/.config/beets/config.yaml <<-'EOF'
-      ${cfg}
-      EOF
-
-      chown -R beets:media /var/lib/beets
-      chmod -R 0755 /var/lib/beets
-    '';
+    "${lib.getExe setup} ${configFile}";
 }

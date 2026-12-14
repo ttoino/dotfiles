@@ -1,4 +1,15 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
+let
+  lidHandler = pkgs.writeShellApplication {
+    name = "hyprland-lid";
+    runtimeInputs = with pkgs; [
+      coreutils
+      hyprland
+      util-linux
+    ];
+    text = builtins.readFile ./lid.sh;
+  };
+in
 {
   programs.hyprland = {
     enable = true;
@@ -21,18 +32,6 @@
 
   services.acpid = {
     enable = true;
-    lidEventCommands = ''
-      sock=$(${pkgs.coreutils}/bin/ls /run/user/*/hypr/*/.socket.sock 2>/dev/null | ${pkgs.coreutils}/bin/head -n1)
-      [ -S "$sock" ] || exit 0
-      uid=''${sock#/run/user/}; uid=''${uid%%/*}
-      his=''${sock#/run/user/$uid/hypr/}; his=''${his%%/*}
-      user=$(${pkgs.coreutils}/bin/id -un "$uid")
-      state=''${1##* }
-      ${pkgs.util-linux.bin}/bin/runuser -u "$user" -- \
-        ${pkgs.coreutils}/bin/env \
-          XDG_RUNTIME_DIR=/run/user/$uid \
-          HYPRLAND_INSTANCE_SIGNATURE="$his" \
-        ${pkgs.hyprland}/bin/hyprctl eval "require(\"05-monitors\").handleLidEvent(\"$state\")" >/dev/null 2>&1
-    '';
+    lidEventCommands = "${lib.getExe lidHandler} \"$1\"";
   };
 }

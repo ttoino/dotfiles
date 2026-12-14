@@ -1,16 +1,10 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 let
-  ppdEnableActions = pkgs.writeShellScript "ppd-enable-actions" ''
-    set -euo pipefail
-    for action in amdgpu_dpm amdgpu_panel_power; do
-      for _ in $(seq 1 10); do
-        if ${pkgs.power-profiles-daemon}/bin/powerprofilesctl configure-action "$action" --enable; then
-          break
-        fi
-        sleep 1
-      done
-    done
-  '';
+  ppdEnableActions = pkgs.writeShellApplication {
+    name = "ppd-enable-actions";
+    runtimeInputs = [ pkgs.power-profiles-daemon ];
+    text = builtins.readFile ./ppd-enable-actions.sh;
+  };
 in
 {
   services.upower.enable = true;
@@ -26,7 +20,7 @@ in
       RemainAfterExit = true;
       Restart = "on-failure";
       RestartSec = "5";
-      ExecStart = ppdEnableActions;
+      ExecStart = lib.getExe ppdEnableActions;
     };
   };
 

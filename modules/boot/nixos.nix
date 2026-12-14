@@ -8,11 +8,7 @@
         efiSupport = true;
         configurationLimit = 5;
         device = "nodev";
-        extraEntries = ''
-          menuentry "UEFI Firmware Settings" --class efi {
-            fwsetup
-          }
-        '';
+        extraEntries = builtins.readFile ./firmware.cfg;
       };
     };
 

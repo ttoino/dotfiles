@@ -5,6 +5,12 @@
   ...
 }:
 let
+  servicePre = pkgs.writeShellApplication {
+    name = "opencode-service-pre";
+    runtimeInputs = [ pkgs.jq ];
+    text = builtins.readFile ./service-pre.sh;
+  };
+
   agentsPlugin = pkgs.runCommand "opencode-agents-plugin" { } ''
     mkdir -p $out
     cp -r ${./plugins/agents}/. $out/
@@ -105,15 +111,7 @@ in
       Slice = "agents.slice";
       OOMPolicy = "continue";
       ExecStartPre = lib.mkIf (config.ooo.opencode.passwordFile != null) (
-        pkgs.writeShellScript "opencode-service-pre" ''
-          password=$(cat "${config.ooo.opencode.passwordFile}")
-          mkdir -p "${config.xdg.configHome}/opencode"
-          ${pkgs.jq}/bin/jq -n \
-            --arg password "$password" \
-            '{password: $password}' \
-            > "${config.xdg.configHome}/opencode/service.json"
-          chmod 600 "${config.xdg.configHome}/opencode/service.json"
-        ''
+        "${lib.getExe servicePre} ${config.ooo.opencode.passwordFile} ${config.xdg.configHome}/opencode"
       );
       ExecStart = "${config.programs.opencode.package}/bin/opencode serve --service";
       ExecStop = "${config.programs.opencode.package}/bin/opencode service stop";

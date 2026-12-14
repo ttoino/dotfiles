@@ -186,9 +186,19 @@ settings = (import ./options.nix) // (import ./keybinds.nix) // (import ./rules.
 
 ### Strings
 
-- Use `"double quotes"` for single-line strings.
-- Use `'' multi-line ''` (two single-quotes) for multi-line strings and shell snippets.
-- String interpolation: `${expression}`.
+- Use `"double quotes"` for single-line strings. String interpolation: `${expression}`.
+- Scripts, documents and configuration in another language (shell, Python, Lua,
+  Markdown, ...) live in their own files, so formatters and linters see them:
+    - commands go in `packages/<name>/`, as `default.nix` and `<name>.sh`;
+    - scripts and files only one module uses sit next to it, read with
+      `builtins.readFile` or passed as a path.
+- Scripts are built with `writeShellApplication`: tools come from `runtimeInputs`, not
+  store paths in the script, and values from Nix are passed as arguments.
+- Other files get values from Nix as a generated line or table in front of the file
+  (`lib.generators.toLua`), or as `@placeholder@` filled in with
+  `builtins.replaceStrings` when nothing else fits, as in `modules/opencode/AGENTS.md`.
+- Two things stay in Nix: configuration that is mostly generated from Nix values,
+  and the build steps of a derivation.
 
 ### Naming Conventions
 

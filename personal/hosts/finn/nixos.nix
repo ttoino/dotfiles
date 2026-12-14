@@ -30,15 +30,7 @@
   services.fwupd.enable = true;
 
   # Dual boot
-  boot.loader.grub.extraEntries = lib.mkBefore ''
-    menuentry "Windows" --class windows11 {
-      insmod part_gpt
-      insmod fat
-      insmod chain
-      search --no-floppy --fs-uuid --set=root BABE-DAE8
-      chainloader /EFI/Microsoft/Boot/bootmgfw.efi
-    }
-  '';
+  boot.loader.grub.extraEntries = lib.mkBefore (builtins.readFile ./windows.cfg);
 
   # Wireguard
   age.secrets = {
