@@ -10,6 +10,7 @@
     mopidy
     mpris
     network-manager
+    notify-failure
     printing
     proxy
     rescrobbled

@@ -9,7 +9,6 @@
     git
     neovim
     nix-ld
-    notify-failure
     opencode
     projects
     vscode

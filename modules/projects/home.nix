@@ -118,10 +118,7 @@ in
       };
 
       update-projects = lib.mkIf (cfg.updateSchedule != null) {
-        Unit = {
-          Description = "Update the repositories in ${directory}";
-          OnFailure = [ "notify-failure@%n.service" ];
-        };
+        Unit.Description = "Update the repositories in ${directory}";
         Service = {
           Type = "oneshot";
           ExecStart = lib.getExe pkgs.update-projects;

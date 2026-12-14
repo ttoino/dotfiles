@@ -1,5 +1,4 @@
-# Units notify on failure with OnFailure = [ "notify-failure@%n.service" ]
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 let
   notifyFailure = pkgs.writeShellApplication {
     name = "notify-failure";
@@ -11,7 +10,22 @@ let
   };
 in
 {
-  systemd.user.services."notify-failure@" = {
+  # Adds a default to every user service, so the module system merges it into
+  # Home Manager's own service type
+  options.systemd.user.services = lib.mkOption {
+    type = lib.types.attrsOf (
+      lib.types.submodule (
+        { name, ... }:
+        {
+          config.Unit.OnFailure = lib.mkIf (name != "notify-failure@") (
+            lib.mkDefault [ "notify-failure@%n.service" ]
+          );
+        }
+      )
+    );
+  };
+
+  config.systemd.user.services."notify-failure@" = {
     Unit.Description = "Notify that %i failed";
     Service = {
       Type = "oneshot";
