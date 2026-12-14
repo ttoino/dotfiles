@@ -1,7 +1,7 @@
 {
     "anthropic-skills": {
         "cargoLock": null,
-        "date": "2026-11-16",
+        "date": "2026-12-04",
         "extract": null,
         "name": "anthropic-skills",
         "passthru": null,
@@ -13,12 +13,12 @@
             "name": null,
             "owner": "anthropics",
             "repo": "skills",
-            "rev": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
-            "sha256": "sha256-Gr9LatjawHHK9uKpoclWoiDHZ0NTpP3/4Pmeatl8p/Q=",
+            "rev": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+            "sha256": "sha256-nRGOpLtU+chTbXIm5j9nKTLWFhGz4I16NF3f0GAZibU=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba"
+        "version": "c82f95bc9d46711013adb11f692bcd915f559ce0"
     },
     "beets-fetchartist": {
         "cargoLock": null,
@@ -64,7 +64,7 @@
     },
     "cloudflare-skills": {
         "cargoLock": null,
-        "date": "2026-11-17",
+        "date": "2026-12-08",
         "extract": null,
         "name": "cloudflare-skills",
         "passthru": null,
@@ -76,16 +76,16 @@
             "name": null,
             "owner": "cloudflare",
             "repo": "skills",
-            "rev": "5108325ecceabc899c761e07aa617b09c02445ee",
-            "sha256": "sha256-A3tzJg4lXaQz4RN0d+N/nKwNm4DqUzG1S0w5l6FKWCg=",
+            "rev": "a1a43d22585ad23bc4e51dc45dd70be030315939",
+            "sha256": "sha256-eHzeAVKHsY+uEMDvSS+pugvFkW72mo4IQRs3GyXzEh0=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "5108325ecceabc899c761e07aa617b09c02445ee"
+        "version": "a1a43d22585ad23bc4e51dc45dd70be030315939"
     },
     "mattpocock-skills": {
         "cargoLock": null,
-        "date": "2026-11-19",
+        "date": "2026-12-13",
         "extract": null,
         "name": "mattpocock-skills",
         "passthru": null,
@@ -97,12 +97,12 @@
             "name": null,
             "owner": "mattpocock",
             "repo": "skills",
-            "rev": "abeeaf95660ba9e8b7c753eb38f441ca707a8823",
-            "sha256": "sha256-fc5+qmchp1IQ/rQP1olWKC1eC4VdYhaB7YYzC3+JBe0=",
+            "rev": "7dd7987c1ed67ba8703b93955830fc755546ec21",
+            "sha256": "sha256-XdcE8AtB1Dfo+TeKo3cHxEHLbrZ8tkifE7/4ZStBIWo=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "abeeaf95660ba9e8b7c753eb38f441ca707a8823"
+        "version": "7dd7987c1ed67ba8703b93955830fc755546ec21"
     },
     "meterial-symbols": {
         "cargoLock": null,
@@ -193,7 +193,7 @@
     },
     "ohmyzsh": {
         "cargoLock": null,
-        "date": "2026-11-16",
+        "date": "2026-12-13",
         "extract": null,
         "name": "ohmyzsh",
         "passthru": null,
@@ -205,12 +205,12 @@
             "name": null,
             "owner": "ohmyzsh",
             "repo": "ohmyzsh",
-            "rev": "c0140703a53eb0d22be44f7bac318d0baacc927c",
-            "sha256": "sha256-UYJTlDS0bZvr2YPQ+fQHrOTvcwAfnlEjTyl3dU8G4dU=",
+            "rev": "102f98ab59368c5aa4041713c369ba102c1ca923",
+            "sha256": "sha256-qDleGG0ewObadFzxzZLpjAjISJwjHOIGHRF+J3POWBw=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "c0140703a53eb0d22be44f7bac318d0baacc927c"
+        "version": "102f98ab59368c5aa4041713c369ba102c1ca923"
     },
     "zsh-colored-man-pages": {
         "cargoLock": null,

@@ -1,7 +1,7 @@
 diff -ruN old/packages/tui/src/app.tsx new/packages/tui/src/app.tsx
---- old/packages/tui/src/app.tsx	2026-12-02 01:26:10.110374500 +0000
-+++ new/packages/tui/src/app.tsx	2026-12-02 01:29:52.842461659 +0000
-@@ -100,7 +100,7 @@
+--- old/packages/tui/src/app.tsx	2026-12-14 01:48:55.106131321 +0000
++++ new/packages/tui/src/app.tsx	2026-12-14 01:48:59.206863015 +0000
+@@ -102,7 +102,7 @@
  import { PluginProvider, usePlugin, type PackageSource } from "./plugin/context"
  import { localPluginDirectories } from "./plugin/discovery"
  import { PluginRoute, Slot } from "./plugin/render"
@@ -10,7 +10,7 @@ diff -ruN old/packages/tui/src/app.tsx new/packages/tui/src/app.tsx
  import { COMMAND_PALETTE_COMMAND, Keymap, type KeymapCommand } from "./context/keymap"
  
  import { DialogVariant } from "./component/dialog-variant"
-@@ -1296,7 +1296,7 @@
+@@ -1323,7 +1323,7 @@
            palette: true as const,
            ...command,
          }) satisfies KeymapCommand,
@@ -19,7 +19,7 @@ diff -ruN old/packages/tui/src/app.tsx new/packages/tui/src/app.tsx
    )
  
    Keymap.createLayer(() => ({
-@@ -1469,7 +1469,13 @@
+@@ -1511,7 +1511,13 @@
            <PaneResizeHandle resize={tabsResize} left={tabsResize.size() - 1} />
          </Show>
        </box>
@@ -35,13 +35,18 @@ diff -ruN old/packages/tui/src/app.tsx new/packages/tui/src/app.tsx
        </Show>
        <Show when={!startup.skipInitialLoading}>
 diff -ruN old/packages/tui/src/component/command-palette.tsx new/packages/tui/src/component/command-palette.tsx
---- old/packages/tui/src/component/command-palette.tsx	2026-12-02 01:26:10.107374470 +0000
-+++ new/packages/tui/src/component/command-palette.tsx	2026-12-02 01:29:39.071336069 +0000
-@@ -2,8 +2,21 @@
+--- old/packages/tui/src/component/command-palette.tsx	2026-12-14 01:48:55.108131191 +0000
++++ new/packages/tui/src/component/command-palette.tsx	2026-12-14 01:49:05.739840432 +0000
+@@ -4,6 +4,7 @@
+ import { withTimestampedFallback } from "@opencode/util/session-title-fallback"
  import { DialogSelect, type DialogSelectRef } from "../ui/dialog-select"
- import { type DialogContext } from "../ui/dialog"
- import { COMMAND_PALETTE_COMMAND, Keymap, type KeymapCommand } from "../context/keymap"
+ import { DIALOG_LIST_INSET, type DialogContext } from "../ui/dialog"
 +import { useConfig } from "../config"
+ import { ClientContext } from "../context/client"
+ import { DataContext } from "../context/data"
+ import { COMMAND_PALETTE_COMMAND, Keymap, type KeymapCommand } from "../context/keymap"
+@@ -14,6 +15,18 @@
+ import { projectName } from "../util/project"
  import { DialogConfig, settingID, settings } from "./dialog-config"
  
 +export const SETTINGS_COMMANDS = new Set([
@@ -59,11 +64,16 @@ diff -ruN old/packages/tui/src/component/command-palette.tsx new/packages/tui/sr
  function isSuggestedPaletteCommand(command: KeymapCommand) {
    const suggested = command.suggested
    if (typeof suggested === "boolean") return suggested
-@@ -14,9 +27,16 @@
+@@ -24,6 +37,7 @@
  export function CommandPaletteDialog() {
    const commands = Keymap.useCommands()
    const shortcuts = Keymap.useShortcuts()
 +  const config = useConfig()
+   const client = useContext(ClientContext)
+   const data = useContext(DataContext)
+   const route = useContext(RouteContext)
+@@ -93,7 +107,13 @@
+ 
    const options = createMemo(() =>
      commands().flatMap((command) => {
 -      if (!command.id || !command.palette || command.id === COMMAND_PALETTE_COMMAND) return []
@@ -77,20 +87,20 @@ diff -ruN old/packages/tui/src/component/command-palette.tsx new/packages/tui/sr
        const footer = shortcuts.all(command.id)
        return {
          title: command.title ?? command.id,
-@@ -47,7 +67,8 @@
+@@ -124,7 +144,8 @@
  
    let ref: DialogSelectRef<string>
    const list = () => {
--    if (ref?.filter) return [...options(), ...settingOptions]
-+    if (ref?.filter)
-+      return !config.data.settings ? options() : [...options(), ...settingOptions]
+-    if (filter() || ref?.filter) return [...sessionOptions(), ...options(), ...settingOptions]
++    if (filter() || ref?.filter)
++      return [...sessionOptions(), ...options(), ...(!config.data.settings ? [] : settingOptions)]
      return [
        ...options()
          .filter((option) => option.suggested)
 diff -ruN old/packages/tui/src/config/index.tsx new/packages/tui/src/config/index.tsx
---- old/packages/tui/src/config/index.tsx	2026-12-02 01:26:10.103374433 +0000
-+++ new/packages/tui/src/config/index.tsx	2026-12-02 01:29:34.618295373 +0000
-@@ -79,6 +79,9 @@
+--- old/packages/tui/src/config/index.tsx	2026-12-14 01:48:55.110131059 +0000
++++ new/packages/tui/src/config/index.tsx	2026-12-14 01:49:05.740100203 +0000
+@@ -80,6 +80,9 @@
    plugins: Schema.optional(Schema.Array(Plugin)).annotate({
      description: "Ordered plugin enablement directives and external package declarations",
    }),
@@ -100,7 +110,7 @@ diff -ruN old/packages/tui/src/config/index.tsx new/packages/tui/src/config/inde
    leader: Schema.optional(
      Schema.Struct({
        timeout: Schema.optional(Schema.Int.check(Schema.isGreaterThan(0))).annotate({
-@@ -306,6 +309,7 @@
+@@ -311,6 +314,7 @@
  
    return {
      ...input,
@@ -108,17 +118,17 @@ diff -ruN old/packages/tui/src/config/index.tsx new/packages/tui/src/config/inde
      attention: {
        notifications: input.attention?.notifications ?? false,
        sound: input.attention?.sound ?? false,
-@@ -356,6 +360,7 @@
-   const apply = (info: Info) => setConfig(reconcile(resolve(info, props.options ?? { terminalSuspend: true })))
-   const update = async (update: (draft: any) => void) => {
+@@ -364,6 +368,7 @@
+   let pending: Promise<unknown> = Promise.resolve()
+   const update: Interface["update"] = async (update) => {
      if (!host) throw new Error("Config updates are not available")
 +    if (!config.settings) return host.get()
-     const info = await host.update(update)
-     apply(info)
-     return info
+     const save = pending.then(async () => {
+       const info = await host.update(update)
+       apply(info)
 diff -ruN old/packages/tui/src/mini/footer.command.tsx new/packages/tui/src/mini/footer.command.tsx
---- old/packages/tui/src/mini/footer.command.tsx	2026-12-02 01:26:10.114374539 +0000
-+++ new/packages/tui/src/mini/footer.command.tsx	2026-12-02 01:29:55.679487484 +0000
+--- old/packages/tui/src/mini/footer.command.tsx	2026-12-14 01:48:55.113130862 +0000
++++ new/packages/tui/src/mini/footer.command.tsx	2026-12-14 01:48:59.209589677 +0000
 @@ -412,6 +412,7 @@
    clearShortcut?: string
    mono?: boolean
