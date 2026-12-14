@@ -1,3 +1,6 @@
 {
-  programs.git.settings.user.email = "me@toino.pt";
+  programs.git.settings.user = {
+    name = "toino";
+    email = "me@toino.pt";
+  };
 }

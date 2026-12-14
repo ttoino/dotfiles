@@ -1,7 +1,6 @@
 {
   lib,
   pkgs,
-  username,
   ...
 }:
 {
@@ -28,7 +27,6 @@
         };
       };
 
-      user.name = username;
     };
   };
 
