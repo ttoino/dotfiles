@@ -9,6 +9,7 @@
     git
     neovim
     nix-ld
+    notify-failure
     opencode
     vscode
     ssh
