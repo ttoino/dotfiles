@@ -1,14 +1,51 @@
 { config, lib, ... }:
 {
   options.ooo = {
-    opencode.passwordFile = lib.mkOption {
-      type = with lib.types; nullOr str;
-      default = null;
-      example = "/run/user/1000/agenix/opencode-server-password";
-      description = ''
-        File with the password of the OpenCode service. When null, OpenCode
-        generates one.
-      '';
+    opencode = {
+      passwordFile = lib.mkOption {
+        type = with lib.types; nullOr str;
+        default = null;
+        example = "/run/user/1000/agenix/opencode-server-password";
+        description = ''
+          File with the password of the OpenCode service. When null, OpenCode
+          generates one.
+        '';
+      };
+
+      jira = lib.mkOption {
+        type =
+          with lib.types;
+          nullOr (submodule {
+            options = {
+              url = lib.mkOption {
+                type = str;
+                example = "https://jira.example.com";
+                description = "Base URL of the Jira server.";
+              };
+
+              header = lib.mkOption {
+                type = str;
+                default = "Authorization";
+                description = "Request header that carries the token.";
+              };
+
+              tokenCommand = lib.mkOption {
+                type = listOf str;
+                example = [
+                  "pass"
+                  "show"
+                  "jira-token"
+                ];
+                description = ''
+                  Command that prints the header's value. It has to be in
+                  programs.opencode.extraPackages.
+                '';
+              };
+            };
+          });
+        default = null;
+        description = "Jira server whose tickets the links plugin follows.";
+      };
     };
 
     projects = {
@@ -33,7 +70,7 @@
                   "github"
                   "gitlab"
                 ];
-                description = "Kind of forge, which decides the CLI that detects forks.";
+                description = "Kind of forge, which decides the CLI used with it.";
               };
 
               stripPrefix = lib.mkOption {

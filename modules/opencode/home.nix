@@ -29,20 +29,42 @@ let
       ./plugins/tab-order/tui.ts
     ];
   };
+
+  linksPlugin = lib.fileset.toSource {
+    root = ./plugins/links;
+    fileset = lib.fileset.unions [
+      ./plugins/links/package.json
+      ./plugins/links/changes.ts
+      ./plugins/links/forges.ts
+      ./plugins/links/index.ts
+      ./plugins/links/items.ts
+      ./plugins/links/rows.ts
+      ./plugins/links/rpc.ts
+      ./plugins/links/snapshot.ts
+      ./plugins/links/tui.tsx
+      ./plugins/links/watch.ts
+    ];
+  };
 in
 {
   programs.opencode = {
     enable = true;
     # Text, so other modules and layers can add their sections after it
     context = builtins.readFile ./context.md;
-    # The shell wrapper loads .envrc files, which needs direnv and nix-direnv's nix
-    extraPackages = [
-      pkgs.systemd
-    ]
-    ++ lib.optionals config.programs.direnv.enable [
-      config.programs.direnv.package
-      pkgs.nix
-    ];
+    extraPackages =
+      with pkgs;
+      [
+        systemd
+        # The links plugin reads the forges with their CLIs
+        gh
+        git
+        glab
+      ]
+      # The shell wrapper loads .envrc files, which needs direnv and nix-direnv's nix
+      ++ lib.optionals config.programs.direnv.enable [
+        config.programs.direnv.package
+        pkgs.nix
+      ];
 
     cli = {
       attention = {
@@ -89,7 +111,18 @@ in
         };
       };
 
-      plugins = [ "${agentsPlugin}" ];
+      plugins = [
+        "${agentsPlugin}"
+        {
+          package = "${linksPlugin}";
+          options = {
+            forges = lib.mapAttrsToList (_: host: {
+              inherit (host) domain forge;
+            }) config.ooo.projects.hosts;
+            inherit (config.ooo.opencode) jira;
+          };
+        }
+      ];
 
       skills =
         let
