@@ -18,26 +18,28 @@
   # The open source driver does not support Maxwell GPUs.
   hardware.nvidia.open = false;
 
-  # Use mullvad in qbittorrent
-  services.qbittorrent.serverConfig.Preferences.Connection.Interface = "wg1";
+  services = {
+    # Use mullvad in qbittorrent
+    qbittorrent.serverConfig.Preferences.Connection.Interface = "wg1";
 
-  # Dynamic DNS
-  services.cloudflare-dyndns.domains = [ "prismo.${config.ooo.domain}" ];
+    # Dynamic DNS
+    cloudflare-dyndns.domains = [ "prismo.${config.ooo.domain}" ];
 
-  # Syncthing (music sync to finn)
-  services.syncthing = {
-    enable = true;
-    group = "media";
+    # Syncthing (music sync to finn)
+    syncthing = {
+      enable = true;
+      group = "media";
 
-    settings = {
-      devices.finn = {
-        id = "GGIKOQX-EN7XCQN-27LPG56-HBDHZJH-O2V5KIE-KHYKULF-ABAY5PV-5ATL7QB";
-        addresses = [ "tcp://10.0.0.2:22000" ];
-      };
-      folders.music = {
-        path = "/data/media/music/tagged";
-        devices = [ "finn" ];
-        type = "sendonly";
+      settings = {
+        devices.finn = {
+          id = "GGIKOQX-EN7XCQN-27LPG56-HBDHZJH-O2V5KIE-KHYKULF-ABAY5PV-5ATL7QB";
+          addresses = [ "tcp://10.0.0.2:22000" ];
+        };
+        folders.music = {
+          path = "/data/media/music/tagged";
+          devices = [ "finn" ];
+          type = "sendonly";
+        };
       };
     };
   };

@@ -7,8 +7,15 @@ let
   };
 in
 {
-  services.upower.enable = true;
-  services.power-profiles-daemon.enable = true;
+  services = {
+    upower.enable = true;
+    power-profiles-daemon.enable = true;
+
+    udev.extraRules = ''
+      SUBSYSTEM=="power_supply", ATTR{online}=="1", RUN+="${pkgs.power-profiles-daemon}/bin/powerprofilesctl set performance"
+      SUBSYSTEM=="power_supply", ATTR{online}=="0", RUN+="${pkgs.power-profiles-daemon}/bin/powerprofilesctl set power-saver"
+    '';
+  };
 
   # Enable PPD's built-in AMD GPU power actions
   systemd.services.power-profiles-daemon-actions = {
@@ -23,9 +30,4 @@ in
       ExecStart = lib.getExe ppdEnableActions;
     };
   };
-
-  services.udev.extraRules = ''
-    SUBSYSTEM=="power_supply", ATTR{online}=="1", RUN+="${pkgs.power-profiles-daemon}/bin/powerprofilesctl set performance"
-    SUBSYSTEM=="power_supply", ATTR{online}=="0", RUN+="${pkgs.power-profiles-daemon}/bin/powerprofilesctl set power-saver"
-  '';
 }

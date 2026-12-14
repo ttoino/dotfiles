@@ -1,14 +1,16 @@
 { username, ... }:
 {
-  users.groups = {
-    config = { };
-  };
+  users = {
+    groups = {
+      config = { };
+    };
 
-  users.users.${username} = {
-    isNormalUser = true;
-    extraGroups = [
-      "config"
-      "wheel"
-    ];
+    users.${username} = {
+      isNormalUser = true;
+      extraGroups = [
+        "config"
+        "wheel"
+      ];
+    };
   };
 }

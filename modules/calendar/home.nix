@@ -1,18 +1,20 @@
 {
   accounts.calendar.basePath = "Calendar";
 
-  programs.khal = {
-    enable = true;
+  programs = {
+    khal = {
+      enable = true;
 
-    locale = {
-      dateformat = "%Y-%m-%d";
-      longdateformat = "%Y-%m-%d";
-      timeformat = "%H:%M:%S";
-      datetimeformat = "%Y-%m-%dT%H:%M:%S";
-      longdatetimeformat = "%Y-%m-%dT%H:%M:%S";
+      locale = {
+        dateformat = "%Y-%m-%d";
+        longdateformat = "%Y-%m-%d";
+        timeformat = "%H:%M:%S";
+        datetimeformat = "%Y-%m-%dT%H:%M:%S";
+        longdatetimeformat = "%Y-%m-%dT%H:%M:%S";
+      };
     };
-  };
 
-  programs.vdirsyncer.enable = true;
+    vdirsyncer.enable = true;
+  };
   services.vdirsyncer.enable = true;
 }

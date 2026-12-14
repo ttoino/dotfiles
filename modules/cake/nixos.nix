@@ -5,9 +5,11 @@
     trusted-substituters = [ "https://ags.cachix.org/" ];
   };
 
-  # Needed to cache images
-  services.gvfs.enable = true;
+  services = {
+    # Needed to cache images
+    gvfs.enable = true;
 
-  # Power key is handled by cake
-  services.logind.settings.Login.HandlePowerKey = "ignore";
+    # Power key is handled by cake
+    logind.settings.Login.HandlePowerKey = "ignore";
+  };
 }

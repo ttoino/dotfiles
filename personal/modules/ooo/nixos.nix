@@ -1,7 +1,9 @@
 { lib, ... }:
 {
-  ooo.domain = "toino.pt";
+  ooo = {
+    domain = "toino.pt";
 
-  # The WireGuard network
-  ooo.proxy.privateRanges = lib.mkBefore [ "10.0.0.0/24" ];
+    # The WireGuard network
+    proxy.privateRanges = lib.mkBefore [ "10.0.0.0/24" ];
+  };
 }

@@ -43,10 +43,24 @@ in
     };
   };
 
-  home.packages = with pkgs; [
-    pclone
-    update-projects
-  ];
+  home = {
+    packages = with pkgs; [
+      pclone
+      update-projects
+    ];
+
+    activation.projects =
+      lib.hm.dag.entryAfter [ "writeBoundary" ]
+        "run mkdir -p ${
+          lib.escapeShellArgs (
+            [
+              cfg.directory
+              (builtins.dirOf maintenanceConfig)
+            ]
+            ++ inDirectory (builtins.attrNames cfg.hosts ++ cfg.worktrees)
+          )
+        }";
+  };
 
   xdg.configFile."projects/config.json".text = builtins.toJSON {
     inherit (cfg)
@@ -58,79 +72,73 @@ in
     inherit maintenanceConfig;
   };
 
-  home.activation.projects =
-    lib.hm.dag.entryAfter [ "writeBoundary" ]
-      "run mkdir -p ${
-        lib.escapeShellArgs (
-          [
-            cfg.directory
-            (builtins.dirOf maintenanceConfig)
-          ]
-          ++ inDirectory (builtins.attrNames cfg.hosts ++ cfg.worktrees)
-        )
-      }";
-
-  programs.git = {
-    maintenance.enable = true;
-    includes = [ { path = maintenanceConfig; } ];
-    # Geometric repacks also collect unreachable objects, which the incremental
-    # strategy never does; it has no prefetch, so that is added
-    settings.maintenance = {
-      strategy = "geometric";
-      prefetch = {
-        enabled = true;
-        schedule = "hourly";
+  programs = {
+    git = {
+      maintenance.enable = true;
+      includes = [ { path = maintenanceConfig; } ];
+      # Geometric repacks also collect unreachable objects, which the incremental
+      # strategy never does; it has no prefetch, so that is added
+      settings.maintenance = {
+        strategy = "geometric";
+        prefetch = {
+          enabled = true;
+          schedule = "hourly";
+        };
       };
     };
-  };
 
-  # Background prefetches shouldn't compete with interactive work
-  systemd.user.services."git-maintenance@".Service = {
-    Nice = 19;
-    IOSchedulingClass = "idle";
-  };
+    opencode = {
+      # After the general guide, before later layers' additions
+      context = lib.mkOrder 1200 (
+        builtins.replaceStrings
+          [ "@directory@" "@hosts@" "@worktrees@" ]
+          [
+            directory
+            (lib.concatMapStringsSep "\n" describeHost (builtins.attrNames cfg.hosts))
+            (lib.concatStringsSep " and " (map (dir: "`${directory}/${dir}`") cfg.worktrees))
+          ]
+          (builtins.readFile ./context.md)
+      );
 
-  # After the general guide, before later layers' additions
-  programs.opencode.context = lib.mkOrder 1200 (
-    builtins.replaceStrings
-      [ "@directory@" "@hosts@" "@worktrees@" ]
-      [
-        directory
-        (lib.concatMapStringsSep "\n" describeHost (builtins.attrNames cfg.hosts))
-        (lib.concatStringsSep " and " (map (dir: "`${directory}/${dir}`") cfg.worktrees))
-      ]
-      (builtins.readFile ./context.md)
-  );
-
-  programs.opencode.settings.skills = map (name: ./skills + "/${name}") (
-    builtins.attrNames (builtins.readDir ./skills)
-  );
-
-  systemd.user.services.update-projects = lib.mkIf (cfg.updateSchedule != null) {
-    Unit = {
-      Description = "Update the repositories in ${directory}";
-      OnFailure = [ "notify-failure@%n.service" ];
+      settings.skills = map (name: ./skills + "/${name}") (
+        builtins.attrNames (builtins.readDir ./skills)
+      );
     };
-    Service = {
-      Type = "oneshot";
-      ExecStart = lib.getExe pkgs.update-projects;
-      Nice = 19;
-      IOSchedulingClass = "idle";
-    };
+
+    # The trailing slash keeps github/me from also trusting github/me-too
+    direnv.config.whitelist.prefix = map (dir: "${dir}/") (inDirectory (cfg.trusted ++ cfg.worktrees));
   };
 
-  systemd.user.timers.update-projects = lib.mkIf (cfg.updateSchedule != null) {
-    Unit.Description = "Update the repositories in ${directory}";
-    Timer = {
-      OnCalendar = cfg.updateSchedule;
-      Persistent = true;
-      RandomizedDelaySec = "10min";
-    };
-    Install.WantedBy = [ "timers.target" ];
-  };
+  systemd.user = {
+    services = {
+      # Background prefetches shouldn't compete with interactive work
+      "git-maintenance@".Service = {
+        Nice = 19;
+        IOSchedulingClass = "idle";
+      };
 
-  # The trailing slash keeps github/me from also trusting github/me-too
-  programs.direnv.config.whitelist.prefix = map (dir: "${dir}/") (
-    inDirectory (cfg.trusted ++ cfg.worktrees)
-  );
+      update-projects = lib.mkIf (cfg.updateSchedule != null) {
+        Unit = {
+          Description = "Update the repositories in ${directory}";
+          OnFailure = [ "notify-failure@%n.service" ];
+        };
+        Service = {
+          Type = "oneshot";
+          ExecStart = lib.getExe pkgs.update-projects;
+          Nice = 19;
+          IOSchedulingClass = "idle";
+        };
+      };
+    };
+
+    timers.update-projects = lib.mkIf (cfg.updateSchedule != null) {
+      Unit.Description = "Update the repositories in ${directory}";
+      Timer = {
+        OnCalendar = cfg.updateSchedule;
+        Persistent = true;
+        RandomizedDelaySec = "10min";
+      };
+      Install.WantedBy = [ "timers.target" ];
+    };
+  };
 }

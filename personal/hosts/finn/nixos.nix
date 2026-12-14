@@ -12,9 +12,26 @@
     ./hardware.nix
   ];
 
-  age.rekey = {
-    hostPubkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOZ9mQgp3rD+KKGz9sMvzVEIzIFEng7es16TwDYyD+E9 root@nixos";
-    localStorageDir = ./secrets/nixos;
+  age = {
+    rekey = {
+      hostPubkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOZ9mQgp3rD+KKGz9sMvzVEIzIFEng7es16TwDYyD+E9 root@nixos";
+      localStorageDir = ./secrets/nixos;
+    };
+
+    secrets = {
+      wireguard-private-key.rekeyFile = ./wireguard_private_key.age;
+      wireguard-prismo-preshared-key.rekeyFile = ../../secrets/wireguard_finn_prismo_preshared_key.age;
+
+      wireguard-nm-env = {
+        rekeyFile = ./wireguard_nm_env.age;
+        generator = {
+          script = "env";
+          dependencies = {
+            inherit (config.age.secrets) wireguard-private-key wireguard-prismo-preshared-key;
+          };
+        };
+      };
+    };
   };
 
   # ROCm support for blender
@@ -33,21 +50,6 @@
   boot.loader.grub.extraEntries = lib.mkBefore (builtins.readFile ./windows.cfg);
 
   # Wireguard
-  age.secrets = {
-    wireguard-private-key.rekeyFile = ./wireguard_private_key.age;
-    wireguard-prismo-preshared-key.rekeyFile = ../../secrets/wireguard_finn_prismo_preshared_key.age;
-
-    wireguard-nm-env = {
-      rekeyFile = ./wireguard_nm_env.age;
-      generator = {
-        script = "env";
-        dependencies = {
-          inherit (config.age.secrets) wireguard-private-key wireguard-prismo-preshared-key;
-        };
-      };
-    };
-  };
-
   networking.networkmanager.ensureProfiles = {
     environmentFiles = [ config.age.secrets.wireguard-nm-env.path ];
 

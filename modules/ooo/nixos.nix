@@ -3,52 +3,54 @@ let
   cfg = config.ooo;
 in
 {
-  options.ooo.domain = lib.mkOption {
-    type = with lib.types; nullOr str;
-    default = null;
-    example = "example.com";
-    description = ''
-      The domain this user's services are reached at. Modules expose their
-      services as subdomains of it, see ooo.proxy.virtualHosts.
-    '';
-  };
-
-  options.ooo.proxy = {
-    virtualHosts = lib.mkOption {
-      type = lib.types.attrsOf (
-        lib.types.submodule {
-          options = {
-            upstream = lib.mkOption {
-              type = lib.types.str;
-              example = "localhost:8080";
-              description = "Address the requests are proxied to.";
-            };
-
-            private = lib.mkOption {
-              type = lib.types.bool;
-              default = true;
-              description = "Only allow requests from ooo.proxy.privateRanges.";
-            };
-
-            proxyConfig = lib.mkOption {
-              type = lib.types.lines;
-              default = "";
-              example = "header_up Host localhost";
-              description = "Caddy configuration inside the reverse_proxy block.";
-            };
-          };
-        }
-      );
-      default = { };
+  options.ooo = {
+    domain = lib.mkOption {
+      type = with lib.types; nullOr str;
+      default = null;
+      example = "example.com";
       description = ''
-        Services proxied by Caddy at <name>.''${ooo.domain}, which also
-        resolves to this host. Nothing is created when ooo.domain is null.
+        The domain this user's services are reached at. Modules expose their
+        services as subdomains of it, see ooo.proxy.virtualHosts.
       '';
     };
 
-    privateRanges = lib.mkOption {
-      type = with lib.types; listOf str;
-      description = "Client addresses allowed by private virtual hosts.";
+    proxy = {
+      virtualHosts = lib.mkOption {
+        type = lib.types.attrsOf (
+          lib.types.submodule {
+            options = {
+              upstream = lib.mkOption {
+                type = lib.types.str;
+                example = "localhost:8080";
+                description = "Address the requests are proxied to.";
+              };
+
+              private = lib.mkOption {
+                type = lib.types.bool;
+                default = true;
+                description = "Only allow requests from ooo.proxy.privateRanges.";
+              };
+
+              proxyConfig = lib.mkOption {
+                type = lib.types.lines;
+                default = "";
+                example = "header_up Host localhost";
+                description = "Caddy configuration inside the reverse_proxy block.";
+              };
+            };
+          }
+        );
+        default = { };
+        description = ''
+          Services proxied by Caddy at <name>.''${ooo.domain}, which also
+          resolves to this host. Nothing is created when ooo.domain is null.
+        '';
+      };
+
+      privateRanges = lib.mkOption {
+        type = with lib.types; listOf str;
+        description = "Client addresses allowed by private virtual hosts.";
+      };
     };
   };
 

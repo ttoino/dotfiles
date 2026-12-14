@@ -177,6 +177,10 @@ only destructuring parameters the module actually uses. The `args` attrset inclu
 - One item per line for multi-item lists.
 - Closing brace/bracket on its own line, aligned with the parent.
 - Use `with` for concise package/module lists: `with pkgs; [ ... ]`, `with modules; [ ... ]`.
+- When a prefix is defined more than once in the same attribute set, nest those
+  definitions in one attribute set instead of repeating the path. A path used once
+  stays dotted. Files written by `nixos-generate-config` (`hardware.nix`) keep its
+  style.
 
 ```nix
 home.packages = with pkgs; [
@@ -185,9 +189,12 @@ home.packages = with pkgs; [
   wl-clipboard
 ];
 
-programs.git = {
-  enable = true;
-  lfs.enable = true;
+programs = {
+  git = {
+    enable = true;
+    lfs.enable = true;
+  };
+  zsh.shellAliases.g = "git";
 };
 ```
 

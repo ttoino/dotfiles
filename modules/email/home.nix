@@ -2,18 +2,20 @@
 {
   accounts.email.maildirBasePath = "Email";
 
-  programs.offlineimap = {
-    enable = true;
+  programs = {
+    offlineimap = {
+      enable = true;
 
-    pythonFile = builtins.readFile ./offlineimap.py;
-  };
+      pythonFile = builtins.readFile ./offlineimap.py;
+    };
 
-  programs.aerc = {
-    enable = true;
+    aerc = {
+      enable = true;
 
-    extraConfig = {
-      general.unsafe-accounts-conf = true;
-      ui.mouse-enabled = true;
+      extraConfig = {
+        general.unsafe-accounts-conf = true;
+        ui.mouse-enabled = true;
+      };
     };
   };
 
