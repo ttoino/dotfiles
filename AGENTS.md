@@ -215,8 +215,19 @@ settings = (import ./options.nix) // (import ./keybinds.nix) // (import ./rules.
 
 ### Comments and TODOs
 
-Inline `#` comments, used sparingly for non-obvious decisions. Use `# TODO` for
-planned improvements.
+Comments explain non-obvious reasons: why something is done this way, or why the
+obvious alternative doesn't work. Use `# TODO` for planned improvements.
+
+- Don't restate the code. What a function sets, prints or returns, what a list
+  holds, or the steps that follow are already in the code.
+- Leave out anything that can drift or stop mattering: versions of other software,
+  durations, counts, which programs use something, references to other files, and
+  operational steps such as restart commands. These belong in the commit message,
+  `--help` or documentation.
+- Labels on package and program list entries (`blender # 3D modeling`) and short
+  group headers (`# Fonts`) are fine as they are.
+- Sentence case, no trailing period.
+- The same applies to Lua (`--`) and shell scripts.
 
 ### Package Overrides
 
@@ -249,7 +260,7 @@ end
 
 - `local M = {}` ... `return M` for modules required via `require("name")`
 - 4-space indentation, opening brace on the same line as the call/table
-- Inline `#` comments for non-obvious decisions, sparingly
+- `--` comments, following the rules in Comments and TODOs
 - Compositor state goes through `hl.*` APIs (`config`, `dispatch`, `get_*`, `on`,
   `timer`, `monitor`); prefer an event source (e.g. acpid) over polling `/proc`
 
