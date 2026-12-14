@@ -11,6 +11,7 @@
     nix-ld
     notify-failure
     opencode
+    projects
     vscode
     ssh
     wireshark
