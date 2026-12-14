@@ -20,6 +20,15 @@ let
     ln -s agents-shell.sh $out/sh
     ln -s agents-shell.sh $out/zsh
   '';
+
+  tabOrderPlugin = lib.fileset.toSource {
+    root = ./plugins/tab-order;
+    fileset = lib.fileset.unions [
+      ./plugins/tab-order/package.json
+      ./plugins/tab-order/order.ts
+      ./plugins/tab-order/tui.ts
+    ];
+  };
 in
 {
   programs.opencode = {
@@ -49,6 +58,7 @@ in
       tabs = {
         layout = "vertical";
       };
+      plugins = [ "${tabOrderPlugin}" ];
     };
 
     settings = {
