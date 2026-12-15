@@ -31,8 +31,8 @@ Usage: update-projects
 Fetches every repository under the hosts in $config_file,
 fast-forwards clean main clones, installs dependencies where they changed,
 registers the clones for git maintenance, and reports worktrees that are
-merged and clones that don't match the layout. Also syncs the RFC mirror
-in $rfc_dir when it exists.
+merged and clones that don't match the layout. Archived clones (*.archive)
+are skipped. Also syncs the RFC mirror in $rfc_dir when it exists.
 
   --compact <repo>...  Turn full clones into blobless ones in place: file
                        contents that no checkout uses are deleted, and
@@ -40,6 +40,18 @@ in $rfc_dir when it exists.
                        Every checkout must be clean, and every commit on a
                        remote. Nothing else runs.
   -h, --help           Show this help.
+
+Environment:
+  PROJECTS_CONFIG                  Path to the projects config
+  UPDATE_PROJECTS_JOBS             Parallel fetches (default: 8)
+  UPDATE_PROJECTS_LOG_LINES        Install log lines shown on failure
+                                   (default: 15)
+  UPDATE_PROJECTS_INSTALL_TIMEOUT  Kill an install after this many seconds
+                                   (default: 600)
+  UPDATE_PROJECTS_INSTALL_MISSING  Set to 1 to install missing dependencies
+                                   in unchanged clones
+  UPDATE_PROJECTS_RETRY            Set to 1 to retry failed installs at the
+                                   same commit
 EOF
 }
 
@@ -92,9 +104,8 @@ while IFS= read -r -d '' git_dir; do
     repos+=("${git_dir%/.git}")
 done < <(
     ((${#roots[@]} > 0)) || exit 0
-    find "${roots[@]}" \
-        -type d -name .git -print0 -prune -o \
-        -type d \( -name node_modules -o -name .pnpm -o -name target \) -prune |
+    # Only main clones at <host>/<owner>/<repo>, not nested submodule repos
+    find "${roots[@]}" -mindepth 3 -maxdepth 3 -type d -name .git -print0 |
         sort -z
 )
 
@@ -115,12 +126,24 @@ install_held=0
 failed=()
 
 readonly fetch_jobs=${UPDATE_PROJECTS_JOBS:-8}
+readonly install_timeout=${UPDATE_PROJECTS_INSTALL_TIMEOUT:-600}
+readonly install_missing=${UPDATE_PROJECTS_INSTALL_MISSING:-0}
+
+cleanup() {
+    if [[ -n ${work_dir:-} && -d $work_dir ]]; then
+        rm -rf -- "$work_dir"
+    fi
+}
+work_dir=''
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
 
 if ! work_dir=$(mktemp -d "${TMPDIR:-/tmp}/update-projects.XXXXXX"); then
     printf 'Unable to create a temporary directory.\n' >&2
     exit 1
 fi
-trap 'rm -rf "$work_dir"' EXIT
 readonly log_file="$work_dir/log"
 readonly fetch_dir="$work_dir/fetch"
 mkdir -p "$fetch_dir"
@@ -266,6 +289,7 @@ sync_maintenance() {
             maintenance.repo "$repo" && ((removed += 1))
     done
     for repo in "${repos[@]}"; do
+        [[ ${repo##*/} == *.archive ]] && continue
         printf '%s\n' "${listed[@]}" | grep -Fxq -- "$repo" && continue
         git -C "$repo" -c maintenance.strategy=geometric \
             maintenance register --config-file "$maintenance_config" \
@@ -509,11 +533,12 @@ select_install_command() {
 run_in_repo() {
     local repo=$1
     local shell=$2
-    shift 2
+    local timeout_seconds=$3
+    shift 3
     (
         cd "$repo" || exit 1
         export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-        nix develop "ooo#$shell" --command "$@"
+        timeout "$timeout_seconds" nix develop "ooo#$shell" --command "$@"
     )
 }
 
@@ -525,6 +550,9 @@ needs_dependency_install() {
         package.json ':(glob)**/package.json' .npmrc .nvmrc .node-version ':(glob)patches/**'
     )
 
+    if [[ $old == "$new" ]]; then
+        [[ $install_missing == 1 ]] || return 1
+    fi
     if [[ ! -d "$repo/node_modules" && ! -f "$repo/.pnp.cjs" ]]; then
         return 0
     fi
@@ -600,7 +628,9 @@ fetch_all() {
     local repo
     # shellcheck disable=SC2016 # expanded by the child bash, not here
     for repo in "${repos[@]}"; do
-        [[ -n $(git -C "$repo" remote 2>/dev/null) ]] && printf '%s\0' "$repo"
+        [[ -n $(git -C "$repo" remote 2>/dev/null) ]] || continue
+        [[ ${repo##*/} == *.archive ]] && continue
+        printf '%s\0' "$repo"
     done | xargs -0 -r -P "$fetch_jobs" -n 1 bash -c '
     projects_dir=$1 fetch_dir=$2 repo=$3
     key=${repo#"$projects_dir/"}
@@ -726,6 +756,13 @@ for repo in "${repos[@]}"; do
     log_key=$(fetch_key "$repo")
     render_progress "$completed" "Checking $relative_repo"
 
+    if [[ ${relative_repo##*/} == *.archive ]]; then
+        ((completed += 1))
+        ((skipped += 1))
+        report "$blue" 'ARCHIVED' "$relative_repo"
+        continue
+    fi
+
     if [[ -z $(git -C "$repo" remote 2>/dev/null) ]]; then
         ((completed += 1))
         ((skipped += 1))
@@ -837,12 +874,20 @@ for repo in "${repos[@]}"; do
         ensure_npm_token
         select_install_command "$repo"
         pm_label=${pm_name}${pm_version:+@$pm_version}
-        if run_command "Installing dependencies in $relative_repo ($pm_label, node $node_label)" \
-            run_in_repo "$repo" "$node_shell" "${install_cmd[@]}"; then
+        install_status=0
+        run_command \
+            "Installing $relative_repo: ${install_cmd[*]} (node $node_label, timeout ${install_timeout}s)" \
+            run_in_repo "$repo" "$node_shell" "$install_timeout" "${install_cmd[@]}" ||
+            install_status=$?
+        if ((install_status == 0)); then
             ((installed += 1))
             rm -f "$install_fail_file"
             notes+=", dependencies installed: $pm_label, node $node_label"
         else
+            if ((install_status == 124)); then
+                printf 'Install timed out after %s seconds.\n' "$install_timeout" \
+                    >>"$log_file"
+            fi
             printf '%s\n' "$new_head" >"$install_fail_file"
             ((completed += 1))
             failed+=("$relative_repo: $pm_label install (node $node_label)")
