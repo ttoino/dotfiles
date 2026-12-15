@@ -1,7 +1,7 @@
 {
   ooo.projects = {
     hosts.feup = {
-      domain = "gitlab.up.pt";
+      domain = "git.fe.up.pt";
       forge = "gitlab";
     };
 
