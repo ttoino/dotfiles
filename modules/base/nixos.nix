@@ -42,8 +42,8 @@
   };
 
   nixpkgs = {
+    inherit overlays;
     config.allowUnfree = true;
-    overlays = overlays;
   };
 
   hardware.enableAllFirmware = true;

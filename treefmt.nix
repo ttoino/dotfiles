@@ -3,6 +3,7 @@
 
   programs = {
     nixfmt.enable = true;
+    statix.enable = true;
 
     oxfmt.enable = true;
 

@@ -162,9 +162,9 @@ in
       Type = "simple";
       Slice = "agents.slice";
       OOMPolicy = "continue";
-      ExecStartPre = lib.mkIf (config.ooo.opencode.passwordFile != null) (
-        "${lib.getExe servicePre} ${config.ooo.opencode.passwordFile} ${config.xdg.configHome}/opencode"
-      );
+      ExecStartPre = lib.mkIf (
+        config.ooo.opencode.passwordFile != null
+      ) "${lib.getExe servicePre} ${config.ooo.opencode.passwordFile} ${config.xdg.configHome}/opencode";
       ExecStart = "${config.programs.opencode.package}/bin/opencode serve --service";
       ExecStop = "${config.programs.opencode.package}/bin/opencode service stop";
       Restart = "on-failure";
