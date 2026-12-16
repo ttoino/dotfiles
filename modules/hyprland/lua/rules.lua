@@ -100,8 +100,10 @@ end
 ---@param direction "left" | "right" | "up" | "down"
 function M.movePip(direction)
     if direction == "left" or direction == "right" then
+        ---@cast direction "left" | "right"
         pipX = direction
     elseif direction == "up" or direction == "down" then
+        ---@cast direction "up" | "down"
         pipY = direction
     else
         return

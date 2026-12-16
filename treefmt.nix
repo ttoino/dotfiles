@@ -1,3 +1,20 @@
+{ pkgs, ... }:
+let
+  luarc = pkgs.writeText "luarc.json" (
+    builtins.toJSON (
+      (builtins.fromJSON (builtins.readFile ./.luarc.json))
+      // {
+        workspace.library = [ "${pkgs.hyprland}/share/hypr/stubs" ];
+      }
+    )
+  );
+
+  lualsCheck = pkgs.writeShellApplication {
+    name = "luals-check";
+    runtimeInputs = [ pkgs.lua-language-server ];
+    text = builtins.readFile ./luals-check.sh;
+  };
+in
 {
   projectRootFile = "flake.nix";
 
@@ -55,6 +72,13 @@
       "**/pnpm-lock.yaml"
     ];
 
-    formatter.shfmt.includes = [ "*.zsh" ];
+    formatter = {
+      luals-check = {
+        command = "${lualsCheck}/bin/luals-check";
+        options = [ "${luarc}" ];
+        includes = [ "*.lua" ];
+      };
+      shfmt.includes = [ "*.zsh" ];
+    };
   };
 }
