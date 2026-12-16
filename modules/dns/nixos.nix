@@ -1,4 +1,3 @@
-{ config, lib, ... }:
 {
   networking.firewall.interfaces = {
     eth0 = {

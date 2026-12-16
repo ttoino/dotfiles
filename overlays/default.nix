@@ -10,7 +10,7 @@
   inputs.nix4vscode.overlays.default
   inputs.shadows-plus-plus.overlays.default
 
-  (final: prev: packages final)
+  (final: _prev: packages final)
 
   (final: prev: {
     sources = import ../_sources/generated.nix {
@@ -22,7 +22,7 @@
         ;
     };
 
-    mopidy-local = prev.mopidy-local.overridePythonAttrs (oldAttrs: {
+    mopidy-local = prev.mopidy-local.overridePythonAttrs (_oldAttrs: {
       inherit (final.sources.mopidy-local) version src;
     });
 
@@ -34,7 +34,7 @@
   })
 
   (
-    final: prev:
+    _final: prev:
     lib.attrsets.mapAttrs (
       name: files:
       prev.${name}.overrideAttrs (oldAttrs: {

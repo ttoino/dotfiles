@@ -6,7 +6,7 @@ let
     ++ (if builtins.pathExists (path + "/${name}/default.nix") then [ (path + "/${name}") ] else [ ]);
 
   getDirectories =
-    path: lib.attrsets.filterAttrs (name: value: value == "directory") (builtins.readDir path);
+    path: lib.attrsets.filterAttrs (_name: value: value == "directory") (builtins.readDir path);
 
   getModule =
     args: path:
@@ -18,18 +18,18 @@ let
 
   getModules =
     args: path:
-    lib.attrsets.mapAttrs (name: value: getModule args (path + "/${name}")) (getDirectories path);
+    lib.attrsets.mapAttrs (name: _value: getModule args (path + "/${name}")) (getDirectories path);
 
   getPackages =
     path: pkgs:
-    lib.attrsets.mapAttrs (name: value: (pkgs.callPackage (path + "/${name}/default.nix") { })) (
+    lib.attrsets.mapAttrs (name: _value: (pkgs.callPackage (path + "/${name}/default.nix") { })) (
       getDirectories path
     );
 
   getPatches =
     path:
     lib.attrsets.mapAttrs (
-      name: value:
+      name: _value:
       let
         dir = path + "/${name}";
       in
@@ -83,7 +83,7 @@ let
       }
     ) hosts;
 
-  mergeLayers = lib.zipAttrsWith (name: join);
+  mergeLayers = lib.zipAttrsWith (_name: join);
 
   mergeLists = lib.zipAttrsWith (_: lib.concatLists);
 
@@ -125,7 +125,7 @@ let
   perSystem =
     f:
     lib.foldl' lib.recursiveUpdate { } (
-      map (system: lib.mapAttrs (name: value: { ${system} = value; }) (f system)) systems
+      map (system: lib.mapAttrs (_name: value: { ${system} = value; }) (f system)) systems
     );
 in
 {
