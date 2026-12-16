@@ -78,6 +78,18 @@ in
         options = [ "${luarc}" ];
         includes = [ "*.lua" ];
       };
+      oxlint = {
+        command = "${pkgs.oxlint}/bin/oxlint";
+        options = [ "--deny-warnings" ];
+        includes = [
+          "*.cjs"
+          "*.js"
+          "*.jsx"
+          "*.mjs"
+          "*.ts"
+          "*.tsx"
+        ];
+      };
       shfmt.includes = [ "*.zsh" ];
     };
   };
