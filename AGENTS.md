@@ -63,6 +63,7 @@ lib/default.nix        # nixpkgs' lib, plus makeFlake and icons
 lib/make-flake.nix     # makeFlake, which builds the flake from these directories
 traits/<name>/         # Composable feature groups (default.nix selects modules)
 modules/<name>/        # Individual config units (nixos.nix / home.nix / common.nix)
+modules/nixos-compat/  # Lets NixOS modules evaluate on system-manager hosts
 modules/ooo/           # Options shared by every layer, part of the base trait
 packages/<name>/       # Custom Nix package derivations
 shells/<name>/         # devShells; shells/default is `nix develop`
@@ -149,6 +150,8 @@ outputs = { self, public, ... }: public.lib.makeFlake self [ ./. ];
 Some directories have an `AGENTS.md` of their own, for details that only matter
 when editing them:
 
+- `modules/nixos-compat`: how NixOS options are translated or stubbed on system-manager
+  hosts
 - `modules/opencode`: how OpenCode's guide is assembled from several modules
 - `modules/projects`: the `~/Projects` layout, `pclone` and `update-projects`
 - `packages`: how commands and other scripts are written, with `writeCommand`
@@ -172,8 +175,16 @@ A host's `kind` decides how it is built:
   a module's `system-manager.nix`, or its `nixos.nix` when there is none. Home
   Manager works as on NixOS.
 
-Write a `system-manager.nix` only when `nixos.nix` can't work there (the bootloader,
-for instance); a comment says why. `{ }` opts the module out of system-manager hosts.
+`modules/nixos-compat` fills in the NixOS options that system-manager lacks. The
+`base` trait includes it, and it only has a `system-manager.nix`, so NixOS hosts get
+nothing from it.
+
+Make a module's `nixos.nix` work on system-manager hosts by translating its options
+in `modules/nixos-compat`, even when no host uses it yet. Write a
+`system-manager.nix` only when that can't work (the bootloader, for instance); a
+comment says why. `{ }` opts the module out of system-manager hosts. A host that
+doesn't want something a trait brings turns it off in its own configuration, with
+`lib.mkForce`.
 
 ## Nix Code Style
 

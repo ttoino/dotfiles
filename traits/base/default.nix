@@ -7,6 +7,7 @@
     catppuccin
     cli-apps
     lsd
+    nixos-compat
     oomd
     ooo
     secrets
