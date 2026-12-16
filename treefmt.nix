@@ -90,6 +90,7 @@ in
           "*.tsx"
         ];
       };
+      shellcheck.includes = [ "*.zsh" ];
       shfmt.includes = [ "*.zsh" ];
     };
   };

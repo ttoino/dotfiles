@@ -31,6 +31,17 @@
 
       dependencies = oldAttrs.dependencies ++ [ final.python3Packages.uritools ];
     });
+
+    shellcheck = prev.shellcheck.override {
+      ShellCheck = prev.haskellPackages.ShellCheck.overrideAttrs (_oldAttrs: {
+        src = final.fetchFromGitHub {
+          owner = "adios-404";
+          repo = "shellcheck";
+          rev = "b80de75a740707fb1372b8078d14a8acbd7b00fc";
+          hash = "sha256-6CnY9y40Fc+XJsKyIMa/TE/3JxcOctkHV7CErOpVkww=";
+        };
+      });
+    };
   })
 
   (
