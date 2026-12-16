@@ -219,7 +219,7 @@ compact_repo() {
     mapfile -t remote_tags < <(GIT_TERMINAL_PROMPT=0 git -C "$repo" ls-remote --tags --refs origin |
         awk '{ print $2 }')
     while IFS= read -r tag; do
-        printf '%s\n' "${remote_tags[@]}" | grep -Fxq -- "$tag" || refs+=("$tag")
+        grep -Fxq -- "$tag" < <(printf '%s\n' "${remote_tags[@]}") || refs+=("$tag")
     done < <(git -C "$repo" for-each-ref --format='%(refname)' refs/tags)
     if ((${#refs[@]} > 0)); then
         local unpushed
@@ -291,7 +291,7 @@ sync_maintenance() {
     done
     for repo in "${repos[@]}"; do
         [[ ${repo##*/} == *.archive ]] && continue
-        printf '%s\n' "${listed[@]}" | grep -Fxq -- "$repo" && continue
+        grep -Fxq -- "$repo" < <(printf '%s\n' "${listed[@]}") && continue
         git -C "$repo" -c maintenance.strategy=geometric \
             maintenance register --config-file "$maintenance_config" \
             >/dev/null 2>&1 && ((added += 1))
