@@ -9,10 +9,11 @@ on:
 
 jobs:
   discover:
-    name: Discover hosts
+    name: Discover projects
     runs-on: ubuntu-latest
     outputs:
       hosts: ${{ steps.hosts.outputs.hosts }}
+      packages: ${{ steps.packages.outputs.packages }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -26,6 +27,21 @@ jobs:
               --apply builtins.attrNames
           )
           echo "hosts=$hosts" >> "$GITHUB_OUTPUT"
+      - name: Discover packages
+        id: packages
+        run: |
+          packages=$(
+            git ls-files '*package.json' |
+              while read -r manifest; do
+                if jq -e '.scripts.check' "$manifest" >/dev/null &&
+                  jq -e '.packageManager | startswith("pnpm@")' \
+                    "$manifest" >/dev/null; then
+                  dirname "$manifest"
+                fi
+              done |
+              jq -R -s -c 'split("\n") | map(select(length > 0))'
+          )
+          echo "packages=$packages" >> "$GITHUB_OUTPUT"
 
   format:
     name: Check formatting
@@ -37,6 +53,32 @@ jobs:
         uses: cachix/install-nix-action@v32
       - name: Check formatting
         run: nix fmt -- --ci
+
+  typecheck:
+    name: Typecheck ${{ matrix.package }}
+    needs: discover
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJson(needs.discover.outputs.packages) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          package_json_file: ${{ matrix.package }}/package.json
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+        working-directory: ${{ matrix.package }}
+      - name: Typecheck
+        run: pnpm run check
+        working-directory: ${{ matrix.package }}
 
   flake-check:
     name: Flake check
@@ -57,7 +99,7 @@ jobs:
 
   build:
     name: Build host ${{ matrix.host }}
-    needs: [format, flake-check, discover]
+    needs: [format, flake-check, typecheck, discover]
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
