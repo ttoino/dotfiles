@@ -18,6 +18,10 @@ nix build .#nixosConfigurations.prismo.config.system.build.toplevel
 sudo nixos-rebuild switch --flake .#<host>    # host = finn | prismo
 sudo nixos-rebuild test --flake .#<host>      # test without switching boot entry
 
+# Build and deploy a system-manager host (other distributions)
+nix build .#systemConfigs.<host>
+system-manager switch --sudo --flake .#<host>
+
 # Validate the flake (evaluates all outputs, catches syntax/eval errors)
 nix flake check
 
@@ -34,8 +38,8 @@ nix flake update
 nix develop          # or just `direnv allow` — .envrc runs `use flake`
 ```
 
-**There is no test suite.** CI (`.github/workflows/build.yml`) only builds both host
-configurations. Validate changes by running `nix flake check` or building the relevant
+**There is no test suite.** CI (`.github/workflows/ci.yml`) only builds every host
+configuration. Validate changes by running `nix flake check` or building the relevant
 host locally.
 
 ## Secrets
@@ -73,15 +77,15 @@ personal/              # The personal layer, see Layers
 ### Wiring: Host → Traits → Modules
 
 - **Hosts** (`personal/hosts/<name>/default.nix`): declare the `username`,
-  `traits` and extra `modules` lists.
+  `traits` and extra `modules` lists, and optionally `kind`.
 - **Traits** (`traits/<name>/default.nix`): declare a `modules` list grouping modules.
 - **Modules** (`modules/<name>/`): contain `nixos.nix` (system-level), `home.nix`
   (Home Manager), and optionally `default.nix` for extra attrs. Settings shared by
   both go in `common.nix`, which `nixos.nix` and `home.nix` import explicitly
   (`imports = [ ./common.nix ];`) where it applies.
 - `lib.makeFlake` wires everything: it reads these directories and builds the hosts.
-- Modules get the host's name as `host`, along with `username`, `inputs`, `modules`,
-  `traits`, `overlays` and `packages`.
+- Modules get the host's name as `host`, along with `kind`, `username`, `inputs`,
+  `modules`, `traits`, `overlays` and `packages`.
 - The `base` module connects the `home.nix` files to Home Manager, so every host
   needs the `base` trait.
 - **Hosts**: `finn` (Framework 16 laptop — traits: accounts, base, dev, fionna, gaming,
@@ -122,8 +126,8 @@ outputs = { self, public, ... }: public.lib.makeFlake self [ ./. ];
   whole repository.
 - Modules get this flake's inputs and those of the flake passed as `self`, which is
   also `inputs.self`.
-- `makeFlake` returns `lib`, `nixosConfigurations`, `agenix-rekey`, `packages`,
-  `devShells` and `formatter`.
+- `makeFlake` returns `lib`, `nixosConfigurations`, `systemConfigs`, `agenix-rekey`,
+  `packages`, `devShells` and `formatter`.
 - Nothing in an earlier layer may refer to a later one. When a later layer needs to
   plug in, add a generic option or module to the earlier one instead.
 - Generic modules evaluate without `personal/`, except for options a service cannot
@@ -156,6 +160,20 @@ when editing them:
 `use ooo <name>...` (`mkenvrc <name>...` writes one). Toolchains come from these
 shells, never from `home.packages`. Prefer `mkShellNoCC` unless the toolchain needs a
 C compiler. A git hook copies the main worktree's `.envrc` into each new worktree.
+
+### Host kinds
+
+A host's `kind` decides how it is built:
+
+- `"nixos"` (the default): a NixOS system in `nixosConfigurations`, from the
+  modules' `nixos.nix`
+- `"system-manager"`: a [system-manager](https://github.com/numtide/system-manager)
+  config in `systemConfigs`, for another distribution (Ubuntu, for instance). It uses
+  a module's `system-manager.nix`, or its `nixos.nix` when there is none. Home
+  Manager works as on NixOS.
+
+Write a `system-manager.nix` only when `nixos.nix` can't work there (the bootloader,
+for instance); a comment says why. `{ }` opts the module out of system-manager hosts.
 
 ## Nix Code Style
 

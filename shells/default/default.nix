@@ -1,11 +1,14 @@
 {
   agenix-rekey,
+  lib,
   mkShell,
   nix-update,
   nixd,
-  nvfetcher,
   nodejs,
+  nvfetcher,
   pnpm,
+  stdenv,
+  system-manager,
   wireguard-tools,
 }:
 mkShell {
@@ -23,5 +26,7 @@ mkShell {
     pnpm
     # Wireguard
     wireguard-tools
-  ];
+  ]
+  # Switch system-manager hosts
+  ++ lib.optional stdenv.hostPlatform.isLinux system-manager;
 }

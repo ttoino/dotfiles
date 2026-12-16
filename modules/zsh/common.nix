@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ kind, lib, ... }:
 {
   programs.zsh = {
     enable = true;
@@ -12,15 +12,26 @@
       # nix
       ns = "nix-shell";
       nsp = "ns --packages";
-      nr = "sudo nixos-rebuild";
-      nrs = "nr switch";
-      nrsf = "nrs --flake";
 
       # misc
       q = "exit";
       ":q" = "exit";
       quit = "exit";
       pd = "popd";
-    };
+    }
+    // (
+      if kind == "system-manager" then
+        {
+          sm = "system-manager";
+          sms = "sm switch --sudo";
+          smsf = "sms --flake";
+        }
+      else
+        {
+          nr = "sudo nixos-rebuild";
+          nrs = "nr switch";
+          nrsf = "nrs --flake";
+        }
+    );
   };
 }

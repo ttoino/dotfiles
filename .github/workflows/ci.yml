@@ -12,21 +12,30 @@ jobs:
     name: Discover projects
     runs-on: ubuntu-latest
     outputs:
-      hosts: ${{ steps.hosts.outputs.hosts }}
+      nixos: ${{ steps.nixos.outputs.nixos }}
+      system-manager: ${{ steps.system-manager.outputs.system-manager }}
       packages: ${{ steps.packages.outputs.packages }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
       - name: Setup nix
         uses: cachix/install-nix-action@v32
-      - name: Discover hosts
-        id: hosts
+      - name: Discover NixOS hosts
+        id: nixos
         run: |
-          hosts=$(
+          nixos=$(
             nix eval --json .#nixosConfigurations \
               --apply builtins.attrNames
           )
-          echo "hosts=$hosts" >> "$GITHUB_OUTPUT"
+          echo "nixos=$nixos" >> "$GITHUB_OUTPUT"
+      - name: Discover system-manager hosts
+        id: system-manager
+        run: |
+          hosts=$(
+            nix eval --json .#systemConfigs \
+              --apply builtins.attrNames
+          )
+          echo "system-manager=$hosts" >> "$GITHUB_OUTPUT"
       - name: Discover packages
         id: packages
         run: |
@@ -57,6 +66,7 @@ jobs:
   typecheck:
     name: Typecheck ${{ matrix.package }}
     needs: discover
+    if: needs.discover.outputs.packages != '[]'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -97,14 +107,18 @@ jobs:
       - name: Check flake
         run: nix flake check
 
-  build:
-    name: Build host ${{ matrix.host }}
+  build-nixos:
+    name: Build NixOS host ${{ matrix.host }}
     needs: [format, flake-check, typecheck, discover]
+    # A skipped job would otherwise skip the jobs that need it
+    if: >-
+      !failure() && !cancelled()
+      && needs.discover.outputs.nixos != '[]'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        host: ${{ fromJson(needs.discover.outputs.hosts) }}
+        host: ${{ fromJson(needs.discover.outputs.nixos) }}
     steps:
       - name: Free disk space
         uses: jlumbroso/free-disk-space@v2.0.0
@@ -122,3 +136,30 @@ jobs:
         run: |
           config=".#nixosConfigurations.${{ matrix.host }}.config"
           nix build "$config.system.build.toplevel"
+
+  build-system-manager:
+    name: Build system-manager host ${{ matrix.host }}
+    needs: [format, flake-check, typecheck, discover]
+    if: >-
+      !failure() && !cancelled()
+      && needs.discover.outputs['system-manager'] != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        host: ${{ fromJson(needs.discover.outputs['system-manager']) }}
+    steps:
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@v2.0.0
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup nix
+        uses: cachix/install-nix-action@v32
+      - name: Setup cachix
+        uses: cachix/cachix-action@v18
+        with:
+          name: toino
+          authToken: "${{ secrets.CACHIX_AUTH_TOKEN }}"
+          extraPullNames: ags,hyprland,nix-community
+      - name: Build
+        run: nix build ".#systemConfigs.${{ matrix.host }}"

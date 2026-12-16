@@ -2,7 +2,7 @@
 
 ## Environment
 
-This machine runs **NixOS**, and its configuration is declarative.
+@system@
 Software comes from Nix, so never install anything globally (`npm -g`,
 `pip install --user`, `curl | sh`, a package manager).
 

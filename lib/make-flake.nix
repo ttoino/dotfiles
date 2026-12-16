@@ -10,9 +10,14 @@ let
 
   getModule =
     args: path:
-    {
-      home = pathsByName path "home";
+    let
       nixos = pathsByName path "nixos";
+      systemManager = pathsByName path "system-manager";
+    in
+    {
+      inherit nixos;
+      home = pathsByName path "home";
+      systemManager = if systemManager != [ ] then systemManager else nixos;
     }
     // (lib.optionalAttrs (builtins.pathExists (path + "/default.nix")) (import path args));
 
@@ -52,7 +57,7 @@ let
   ) { };
 
   makeHosts =
-    args: hosts:
+    args: kind: hosts:
     lib.attrsets.mapAttrs (
       name: host:
       let
@@ -63,31 +68,40 @@ let
             host
           ]
           ++ trait.modules or [ ]
-          ++ host.modules
+          ++ host.modules or [ ]
         );
         username = host.username or (throw "makeFlake: host ${name} does not set username");
-        # Passed to both NixOS and Home Manager modules
         sharedArgs = args // {
-          inherit username;
+          inherit kind username;
           host = name;
         };
-      in
-      args.inputs.nixpkgs.lib.nixosSystem {
         specialArgs = sharedArgs // {
           homeModules = module.home;
           homeArgs = (removeAttrs sharedArgs [ "lib" ]) // {
             hostLib = sharedArgs.lib;
           };
         };
-        modules = module.nixos;
-      }
-    ) hosts;
+      in
+      # Overlays are set here rather than in a module, because nixpkgs.overlays
+      # is `listOf anything` in system-manager, which recurses infinitely into
+      # overlays like `final: prev: packages final`
+      if kind == "system-manager" then
+        args.inputs.system-manager.lib.makeSystemConfig {
+          inherit specialArgs;
+          inherit (args) overlays;
+          modules = module.systemManager;
+        }
+      else
+        args.inputs.nixpkgs.lib.nixosSystem {
+          inherit specialArgs;
+          modules = module.nixos ++ [ { nixpkgs = { inherit (args) overlays; }; } ];
+        }
+    ) (lib.filterAttrs (_name: host: host.kind or "nixos" == kind) hosts);
 
   mergeLayers = lib.zipAttrsWith (_name: join);
 
   mergeLists = lib.zipAttrsWith (_: lib.concatLists);
 
-  # A name defined in two layers is an error
   mergeUnique =
     what:
     lib.zipAttrsWith (
@@ -120,7 +134,9 @@ let
     patches = mergeLists (map getPatches (dirsOf "patches"));
   };
 
-  nixosConfigurations = makeHosts args (getModules args (lib.last layers + "/hosts"));
+  hosts = getModules args (lib.last layers + "/hosts");
+  nixosConfigurations = makeHosts args "nixos" hosts;
+  systemConfigs = makeHosts args "system-manager" hosts;
 
   perSystem =
     f:
@@ -130,11 +146,19 @@ let
 in
 {
   inherit (args) lib;
-  inherit nixosConfigurations;
+  inherit nixosConfigurations systemConfigs;
 
   agenix-rekey = args.inputs.agenix-rekey.configure {
     userFlake = args.inputs.self;
     inherit nixosConfigurations;
+    # agenix-rekey only finds Home Manager users inside NixOS configs, so the
+    # users of system-manager hosts are passed explicitly, named the same way
+    homeConfigurations = lib.concatMapAttrs (
+      host: system:
+      lib.mapAttrs' (
+        user: config: lib.nameValuePair "host-${host}-user-${user}" { inherit config; }
+      ) system.config.home-manager.users
+    ) systemConfigs;
   };
 }
 // perSystem (

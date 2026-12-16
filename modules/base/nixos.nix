@@ -1,7 +1,6 @@
 {
   host,
   lib,
-  overlays,
   pkgs,
   username,
   ...
@@ -41,10 +40,7 @@
     trusted-users = [ username ];
   };
 
-  nixpkgs = {
-    inherit overlays;
-    config.allowUnfree = true;
-  };
+  nixpkgs.config.allowUnfree = true;
 
   hardware.enableAllFirmware = true;
 

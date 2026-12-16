@@ -1,5 +1,6 @@
 {
   config,
+  kind,
   lib,
   pkgs,
   ...
@@ -10,6 +11,12 @@ let
     script = ./service-pre.sh;
     runtimeInputs = [ pkgs.jq ];
   };
+
+  system =
+    if kind == "nixos" then
+      "This machine runs **NixOS**, and its configuration is declarative."
+    else
+      "This machine runs another Linux distribution, with its system and user configuration managed declaratively by Nix (system-manager and Home Manager).";
 
   agentsPlugin = pkgs.runCommand "opencode-agents-plugin" { } ''
     mkdir -p $out
@@ -58,7 +65,7 @@ in
   programs.opencode = {
     enable = true;
     # Text, so other modules and layers can add their sections after it
-    context = builtins.readFile ./context.md;
+    context = builtins.replaceStrings [ "@system@" ] [ system ] (builtins.readFile ./context.md);
     extraPackages =
       with pkgs;
       [

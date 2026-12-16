@@ -9,6 +9,7 @@
   inputs.agenix-rekey.overlays.default
   inputs.nix4vscode.overlays.default
   inputs.shadows-plus-plus.overlays.default
+  inputs.system-manager.overlays.default
 
   (final: _prev: packages final)
 
