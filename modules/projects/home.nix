@@ -55,7 +55,7 @@ in
           lib.escapeShellArgs (
             [
               cfg.directory
-              (builtins.dirOf maintenanceConfig)
+              (dirOf maintenanceConfig)
             ]
             ++ inDirectory (builtins.attrNames cfg.hosts ++ cfg.worktrees)
           )

@@ -75,7 +75,7 @@ let
       args.inputs.nixpkgs.lib.nixosSystem {
         specialArgs = sharedArgs // {
           homeModules = module.home;
-          homeArgs = (builtins.removeAttrs sharedArgs [ "lib" ]) // {
+          homeArgs = (removeAttrs sharedArgs [ "lib" ]) // {
             hostLib = sharedArgs.lib;
           };
         };

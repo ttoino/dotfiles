@@ -19,7 +19,7 @@
         makeDefaultForAll =
           app: types:
           builtins.listToAttrs (
-            builtins.map (type: {
+            map (type: {
               name = type;
               value = [ app ];
             }) types
