@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { plan, rank, type Tab } from "./order.ts";
+import { EMPTY, plan, rank, type State, type Tab } from "./order.ts";
 
 const tab = (sessionID: string, state: Partial<Tab> = {}): Tab => ({
     sessionID,
@@ -10,22 +10,32 @@ const tab = (sessionID: string, state: Partial<Tab> = {}): Tab => ({
     ...state,
 });
 
-// Applies a plan the way the TUI does, then plans again, which must be a no-op
-function run(tabs: Tab[], previous = new Map<string, number>()) {
-    const result = plan(tabs, previous);
-    const order = tabs.map((t) => t.sessionID);
-    for (const move of result.moves) {
+const ids = (tabs: readonly Tab[]) => tabs.map((t) => t.sessionID);
+
+function apply(order: string[], moves: { sessionID: string; index: number }[]) {
+    for (const move of moves) {
         order.splice(order.indexOf(move.sessionID), 1);
         order.splice(move.index, 0, move.sessionID);
     }
+    return order;
+}
+
+// Applies a plan the way the TUI does, then plans again, which must be a no-op
+function run(tabs: Tab[], state: State = EMPTY) {
+    const result = plan(tabs, state);
+    const order = apply(ids(tabs), result.moves);
     const byID = new Map(tabs.map((t) => [t.sessionID, t]));
     const again = plan(
         order.map((id) => byID.get(id)!),
-        result.ranks,
+        result.state,
     );
     assert.deepEqual(again.moves, [], "a second pass moves nothing");
-    return { order, ranks: result.ranks };
+    return { order, state: again.state };
 }
+
+// The same tabs in another order, with the given states
+const reorder = (order: string[], states: Record<string, Partial<Tab>> = {}) =>
+    order.map((id) => tab(id, states[id]));
 
 test("ranks by the first matching class", () => {
     assert.equal(rank(tab("a")), 4);
@@ -46,80 +56,122 @@ test("startup groups by class and keeps the order within each", () => {
     assert.deepEqual(order, ["d", "b", "e", "a", "c"]);
 });
 
-test("a tab that changes class goes to the end of its new class", () => {
-    const first = run([
-        tab("a", { busy: true }),
-        tab("b", { busy: true }),
-        tab("c"),
-        tab("d"),
-    ]);
-    assert.deepEqual(first.order, ["a", "b", "c", "d"]);
-    // d gets a prompt: it joins busy after a and b
+test("tabs keep their home order within each class", () => {
+    const first = run(reorder(["a", "b", "c", "d"]));
+    // d, then b get prompts: busy keeps the home order, b before d
     const second = run(
-        [
-            tab("a", { busy: true }),
-            tab("b", { busy: true }),
-            tab("c"),
-            tab("d", { busy: true }),
-        ],
-        first.ranks,
+        reorder(first.order, { d: { busy: true } }),
+        first.state,
     );
-    assert.deepEqual(second.order, ["a", "b", "d", "c"]);
-    // a finishes unread: it moves up, alone in its class
+    assert.deepEqual(second.order, ["d", "a", "b", "c"]);
     const third = run(
-        [
-            tab("a", { unread: "activity" }),
-            tab("b", { busy: true }),
-            tab("d", { busy: true }),
-            tab("c"),
-        ],
-        second.ranks,
+        reorder(second.order, { b: { busy: true }, d: { busy: true } }),
+        second.state,
     );
-    assert.deepEqual(third.order, ["a", "b", "d", "c"]);
-    // b finishes idle: it goes after c, the end of idle
+    assert.deepEqual(third.order, ["b", "d", "a", "c"]);
+    // b finishes idle: back between a and c
     const fourth = run(
-        [
-            tab("a", { unread: "activity" }),
-            tab("b"),
-            tab("d", { busy: true }),
-            tab("c"),
-        ],
-        third.ranks,
+        reorder(third.order, { d: { busy: true } }),
+        third.state,
     );
-    assert.deepEqual(fourth.order, ["a", "d", "c", "b"]);
+    assert.deepEqual(fourth.order, ["d", "a", "b", "c"]);
+    // d finishes unread, then is read: back to the end, where it started
+    const fifth = run(
+        reorder(fourth.order, { d: { unread: "activity" } }),
+        fourth.state,
+    );
+    assert.deepEqual(fifth.order, ["d", "a", "b", "c"]);
+    const sixth = run(reorder(fifth.order), fifth.state);
+    assert.deepEqual(sixth.order, ["a", "b", "c", "d"]);
+});
+
+test("switching between tabs moves nothing", () => {
+    const first = run(reorder(["a", "b", "c"], { c: { unread: "activity" } }));
+    assert.deepEqual(first.order, ["c", "a", "b"]);
+    // Opening c marks it read: it stays while open
+    const second = run(
+        reorder(first.order, { c: { active: true } }),
+        first.state,
+    );
+    assert.deepEqual(second.order, ["c", "a", "b"]);
+    // Leaving it for b puts it back at the end of idle, its home
+    const third = run(
+        reorder(second.order, { b: { active: true } }),
+        second.state,
+    );
+    assert.deepEqual(third.order, ["a", "b", "c"]);
+    let state = third.state;
+    for (const active of ["a", "c", "b", "a"]) {
+        const next = run(
+            reorder(["a", "b", "c"], { [active]: { active: true } }),
+            state,
+        );
+        assert.deepEqual(next.order, ["a", "b", "c"]);
+        state = next.state;
+    }
 });
 
 test("the active tab moves up at once but drops only after it's left", () => {
     const first = run([tab("a", { busy: true }), tab("b", { active: true })]);
     assert.deepEqual(first.order, ["a", "b"]);
-    // A prompt in the active tab makes it busy: it moves up right away
     const second = run(
-        [tab("a", { busy: true }), tab("b", { active: true, busy: true })],
-        first.ranks,
-    );
-    assert.deepEqual(second.order, ["a", "b"]);
-    const third = run(
         [tab("a"), tab("b", { active: true, busy: true })],
-        second.ranks,
+        first.state,
     );
-    assert.deepEqual(third.order, ["b", "a"]);
+    assert.deepEqual(second.order, ["b", "a"]);
     // b finishes while it's open: it stays first
-    const fourth = run([tab("b", { active: true }), tab("a")], third.ranks);
-    assert.deepEqual(fourth.order, ["b", "a"]);
-    // Leaving it lets it drop to the end of idle
-    const fifth = run([tab("b"), tab("a", { active: true })], fourth.ranks);
-    assert.deepEqual(fifth.order, ["a", "b"]);
+    const third = run([tab("b", { active: true }), tab("a")], second.state);
+    assert.deepEqual(third.order, ["b", "a"]);
+    // Leaving it lets it drop back to its home, after a
+    const fourth = run([tab("b"), tab("a", { active: true })], third.state);
+    assert.deepEqual(fourth.order, ["a", "b"]);
+});
+
+test("a manual move becomes the home order", () => {
+    const first = run(reorder(["a", "b", "c"]));
+    // The user drags c to the top
+    const second = run(reorder(["c", "a", "b"]), first.state);
+    assert.deepEqual(second.order, ["c", "a", "b"]);
+    // c gets busy and finishes: it returns to the top, not the end
+    const third = run(
+        reorder(second.order, { b: { busy: true } }),
+        second.state,
+    );
+    assert.deepEqual(third.order, ["b", "c", "a"]);
+    const fourth = run(reorder(third.order), third.state);
+    assert.deepEqual(fourth.order, ["c", "a", "b"]);
+});
+
+test("orders in between the plugin's own moves aren't manual moves", () => {
+    const first = run(reorder(["a", "b", "c", "d"]));
+    const tabs = reorder(first.order, {
+        c: { busy: true },
+        d: { attention: true },
+    });
+    const result = plan(tabs, first.state);
+    assert.equal(result.moves.length, 2);
+    // OpenCode applies the first move and the list updates before the second
+    const between = apply(ids(tabs), result.moves.slice(0, 1));
+    const states = { c: { busy: true }, d: { attention: true } };
+    const again = plan(reorder(between, states), result.state);
+    assert.deepEqual(apply(between, again.moves), ["d", "c", "a", "b"]);
+    // Once all of it has landed, the home order is still the original one
+    const done = run(reorder(["d", "c", "a", "b"], states), again.state);
+    const idle = run(reorder(done.order), done.state);
+    assert.deepEqual(idle.order, ["a", "b", "c", "d"]);
 });
 
 test("new and closed tabs", () => {
     const first = run([tab("a", { busy: true }), tab("b")]);
-    // A new busy tab opened at the end joins busy; closed tabs are forgotten
+    // A new busy tab opened at the end joins busy after a
     const second = run(
         [tab("a", { busy: true }), tab("b"), tab("c", { busy: true })],
-        first.ranks,
+        first.state,
     );
     assert.deepEqual(second.order, ["a", "c", "b"]);
-    const third = run([tab("c", { busy: true }), tab("b")], second.ranks);
+    // Closed tabs are forgotten
+    const third = run([tab("c", { busy: true }), tab("b")], second.state);
     assert.deepEqual(third.order, ["c", "b"]);
-    assert.deepEqual([...third.ranks.keys()].sort(), ["b", "c"]);
+    assert.deepEqual([...third.state.ranks.keys()].sort(), ["b", "c"]);
+    assert.deepEqual([...third.state.home].sort(), ["b", "c"]);
 });
