@@ -4,7 +4,7 @@ let
     builtins.toJSON (
       (builtins.fromJSON (builtins.readFile ./.luarc.json))
       // {
-        workspace.library = [ "${pkgs.hyprland}/share/hypr/stubs" ];
+        "workspace.library" = [ "${pkgs.hyprland}/share/hypr/stubs" ];
       }
     )
   );
