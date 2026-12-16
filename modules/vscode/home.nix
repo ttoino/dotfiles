@@ -20,7 +20,9 @@
         "adpyke.vscode-sql-formatter"
         "docker.docker"
         "foxundermoon.shell-format"
+        "golang.go"
         "haskell.haskell"
+        "hashicorp.terraform"
         "james-yu.latex-workshop"
         "jnoortheen.nix-ide"
         "justusadam.language-haskell"
@@ -46,6 +48,7 @@
         "bierner.markdown-yaml-preamble"
         "bpruitt-goddard.mermaid-markdown-syntax-highlighting"
         "davidanson.vscode-markdownlint"
+        "unifiedjs.vscode-mdx"
         "yzhang.markdown-all-in-one"
 
         # Python
@@ -62,6 +65,7 @@
 
         # Web
         "arktypeio.arkdark"
+        "astro-build.astro-vscode"
         "bradlc.vscode-tailwindcss"
         "dbaeumer.vscode-eslint"
         "ecmel.vscode-html-css"
@@ -69,6 +73,9 @@
         "jock.svg"
         "matthewpi.caddyfile-support"
         "meganrogge.template-string-converter"
+        "ms-playwright.playwright"
+        "orta.vscode-jest"
+        "oxc.oxc-vscode"
         "pranaygp.vscode-css-peek"
         "svelte.svelte-vscode"
         "tobermory.es6-string-html"
@@ -109,6 +116,17 @@
         "scm.defaultViewMode" = "tree";
 
         # Language Support
+        "json.schemaDownload.trustedDomains" = {
+          "https://developer.microsoft.com/json-schemas/" = true;
+          "https://json-schema.org/" = true;
+          "https://json.schemastore.org/" = true;
+          "https://models.dev/model-schema.json" = true;
+          "https://opencode.ai/config.json" = true;
+          "https://raw.githubusercontent.com/devcontainers/spec/" = true;
+          "https://raw.githubusercontent.com/microsoft/vscode/" = true;
+          "https://schemastore.azurewebsites.net/" = true;
+          "https://www.schemastore.org/" = true;
+        };
         "clangd.path" = "${pkgs.clang-tools}/bin/clangd";
         "docker.extension.enableComposeLanguageServer" = true;
         "haskell.manageHLS" = "PATH";
