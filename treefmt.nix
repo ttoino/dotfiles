@@ -9,6 +9,8 @@
 
     oxfmt.enable = true;
 
+    actionlint.enable = true;
+
     pyright.enable = true;
     ruff-check = {
       enable = true;
