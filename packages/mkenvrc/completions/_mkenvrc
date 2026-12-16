@@ -10,5 +10,5 @@ _mkenvrc_shells() {
 }
 
 _arguments -s \
-  '(-h --help)'{-h,--help}'[Show help]' \
+  '(-h --help)'{-h,--help}'[Show this help]' \
   '*:shell:_mkenvrc_shells'

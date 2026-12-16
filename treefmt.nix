@@ -9,10 +9,10 @@ let
     )
   );
 
-  lualsCheck = pkgs.writeShellApplication {
+  lualsCheck = pkgs.writeCommand {
     name = "luals-check";
+    script = ./luals-check.sh;
     runtimeInputs = [ pkgs.lua-language-server ];
-    text = builtins.readFile ./luals-check.sh;
   };
 in
 {

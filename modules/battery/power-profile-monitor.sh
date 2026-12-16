@@ -1,8 +1,9 @@
 # shellcheck shell=bash
+# power-profile-monitor - pass power profile changes to Hyprland
 notify() {
     local profile="$1"
     for sock in "$XDG_RUNTIME_DIR"/hypr/*/.socket.sock; do
-        [ -S "$sock" ] || continue
+        [[ -S $sock ]] || continue
         hyprctl eval "require(\"05-monitors\").handleProfileChange(\"$profile\")" >/dev/null 2>&1 || true
     done
 }

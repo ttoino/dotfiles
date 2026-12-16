@@ -1,4 +1,5 @@
 # shellcheck shell=bash
+# luals-check - check the Lua files with lua-language-server
 config=$1
 shift
 

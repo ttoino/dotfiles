@@ -1,13 +1,13 @@
 { lib, pkgs, ... }:
 let
-  lidHandler = pkgs.writeShellApplication {
+  lidHandler = pkgs.writeCommand {
     name = "hyprland-lid";
     runtimeInputs = with pkgs; [
       coreutils
       hyprland
       util-linux
     ];
-    text = builtins.readFile ./lid.sh;
+    script = ./lid.sh;
   };
 in
 {

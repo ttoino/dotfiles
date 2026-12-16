@@ -1,5 +1,5 @@
 complete -c pclone -s u -l upstream -r -d 'Treat URL as a fork of this upstream'
 complete -c pclone -l no-detect -d 'Do not query gh/glab to auto-detect forks'
-complete -c pclone -s b -l blobless -d 'Download file contents only when needed'
+complete -c pclone -s b -l blobless -d 'Download file contents only when they are needed'
 complete -c pclone -s n -l dry-run -d 'Print the target path and commands without running'
-complete -c pclone -s h -l help -d 'Show help'
+complete -c pclone -s h -l help -d 'Show this help'

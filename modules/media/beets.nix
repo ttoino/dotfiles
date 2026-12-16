@@ -100,10 +100,10 @@ in
         }
       );
 
-      setup = pkgs.writeShellApplication {
+      setup = pkgs.writeCommand {
         name = "beets-setup";
+        script = ./beets-setup.sh;
         runtimeInputs = [ pkgs.coreutils ];
-        text = builtins.readFile ./beets-setup.sh;
       };
     in
     "${lib.getExe setup} ${configFile}";

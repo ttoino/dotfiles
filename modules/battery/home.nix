@@ -1,13 +1,13 @@
 { lib, pkgs, ... }:
 let
-  powerProfileMonitor = pkgs.writeShellApplication {
+  powerProfileMonitor = pkgs.writeCommand {
     name = "power-profile-monitor";
     runtimeInputs = with pkgs; [
       dbus
       gawk
       hyprland
     ];
-    text = builtins.readFile ./power-profile-monitor.sh;
+    script = ./power-profile-monitor.sh;
   };
 in
 {

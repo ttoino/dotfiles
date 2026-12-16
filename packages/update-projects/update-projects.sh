@@ -2,11 +2,8 @@
 # update-projects - fetch, fast-forward and install every clone, see --help
 
 readonly config_file=${PROJECTS_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/projects/config.json}
-if [[ ! -r $config_file ]]; then
-    printf 'No projects config at %s.\n' "$config_file" >&2
-    exit 1
-fi
-projects_dir=$(jq -er '.directory' "$config_file") || exit 1
+[[ -r $config_file ]] || die "no projects config at $config_file"
+projects_dir=$(jq -er '.directory' "$config_file") || die "no directory in $config_file"
 readonly projects_dir
 roots=()
 while IFS= read -r name; do
@@ -26,21 +23,22 @@ readonly sync_rfc
 
 usage() {
     cat <<EOF
-Usage: update-projects
-       update-projects --compact <repo>...
+Usage: update-projects [options]
+       update-projects [options] --compact <repo>...
 
-Fetches every repository under the hosts in $config_file,
-fast-forwards clean main clones, installs dependencies where they changed,
-registers the clones for git maintenance, and reports worktrees that are
+Fetch every repository under the hosts in $config_file,
+fast-forward clean main clones, install dependencies where they changed,
+register the clones for git maintenance, and report worktrees that are
 merged and clones that don't match the layout. Archived clones (*.archive)
-are skipped. Also syncs the RFC mirror in $rfc_dir when it exists.
+are skipped. Also sync the RFC mirror in $rfc_dir when it exists.
 
-  --compact <repo>...  Turn full clones into blobless ones in place: file
-                       contents that no checkout uses are deleted, and
-                       downloaded from the remotes again when needed.
-                       Every checkout must be clean, and every commit on a
-                       remote. Nothing else runs.
-  -h, --help           Show this help.
+Options:
+      --compact <repo>...  Turn full clones into blobless ones in place:
+                           file contents that no checkout uses are deleted,
+                           and downloaded from the remotes again when
+                           needed. Every checkout must be clean, and every
+                           commit on a remote. Nothing else runs.
+  -h, --help               Show this help.
 
 Environment:
   PROJECTS_CONFIG                  Path to the projects config
@@ -57,27 +55,31 @@ EOF
 }
 
 compact=()
-while (($#)); do
+compact_mode=false
+args=$(cli_getopt h help,compact "$@") || exit 2
+eval set -- "$args"
+while true; do
     case $1 in
     -h | --help)
         usage
         exit 0
         ;;
     --compact)
+        compact_mode=true
         shift
-        (($# > 0)) || {
-            usage >&2
-            exit 2
-        }
-        compact=("$@")
-        break
         ;;
-    *)
-        usage >&2
-        exit 2
+    --)
+        shift
+        break
         ;;
     esac
 done
+if [[ $compact_mode == true ]]; then
+    (($# > 0)) || usage_error "--compact needs at least one <repo>"
+    compact=("$@")
+elif (($# > 0)); then
+    usage_error "unexpected argument: $1"
+fi
 readonly compact
 
 interactive=false
@@ -141,10 +143,8 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 trap 'exit 129' HUP
 
-if ! work_dir=$(mktemp -d "${TMPDIR:-/tmp}/update-projects.XXXXXX"); then
-    printf 'Unable to create a temporary directory.\n' >&2
-    exit 1
-fi
+work_dir=$(mktemp -d "${TMPDIR:-/tmp}/update-projects.XXXXXX") ||
+    die "unable to create a temporary directory"
 readonly log_file="$work_dir/log"
 readonly fetch_dir="$work_dir/fetch"
 mkdir -p "$fetch_dir"
@@ -159,7 +159,7 @@ mkdir -p "$saved_log_dir" "$install_fail_dir"
 # A run started by hand and one from the timer would race on the same clones
 exec 9>"$cache_dir/lock"
 if ! flock --nonblock 9; then
-    printf 'update-projects is already running.\n' >&2
+    warn "already running"
     exit 0
 fi
 

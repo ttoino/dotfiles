@@ -1,4 +1,5 @@
 # shellcheck shell=bash
+# copy-envrc - copy the main worktree's .envrc into a new worktree
 # Only when a checkout starts from nothing: a new worktree or a clone
 [[ $1 =~ ^0+$ ]] || exit 0
 top=$(git rev-parse --show-toplevel)

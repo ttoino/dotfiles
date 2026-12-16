@@ -1,9 +1,10 @@
 # shellcheck shell=bash
+# hyprland-lid - pass an acpid lid event to Hyprland's monitors module
 sock=
 for sock in /run/user/*/hypr/*/.socket.sock; do
     break
 done
-[ -S "$sock" ] || exit 0
+[[ -S $sock ]] || exit 0
 uid=${sock#/run/user/}
 uid=${uid%%/*}
 his=${sock#/run/user/"$uid"/hypr/}

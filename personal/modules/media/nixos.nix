@@ -5,10 +5,10 @@
   ...
 }:
 let
-  qbittorrentCredentials = pkgs.writeShellApplication {
+  qbittorrentCredentials = pkgs.writeCommand {
     name = "qbittorrent-set-webui-credentials";
+    script = ./qbittorrent-credentials.sh;
     runtimeInputs = [ pkgs.gnused ];
-    text = builtins.readFile ./qbittorrent-credentials.sh;
   };
 in
 {

@@ -140,13 +140,14 @@ outputs = { self, public, ... }: public.lib.makeFlake self [ ./. ];
 - Add an `ooo` option only when several modules or layers need the value; a value
   used once is set directly by the personal override of that module.
 
-### Module guides
+### Guides
 
-Some modules have an `AGENTS.md` of their own, for details that only matter when
-editing them:
+Some directories have an `AGENTS.md` of their own, for details that only matter
+when editing them:
 
 - `modules/opencode`: how OpenCode's guide is assembled from several modules
 - `modules/projects`: the `~/Projects` layout, `pclone` and `update-projects`
+- `packages`: how commands and other scripts are written, with `writeCommand`
 
 ### Shells
 
@@ -216,8 +217,9 @@ settings = (import ./options.nix) // (import ./keybinds.nix) // (import ./rules.
     - commands go in `packages/<name>/`, as `default.nix` and `<name>.sh`;
     - scripts and files only one module uses sit next to it, read with
       `builtins.readFile` or passed as a path.
-- Scripts are built with `writeShellApplication`: tools come from `runtimeInputs`, not
-  store paths in the script, and values from Nix are passed as arguments.
+- Scripts are built with `pkgs.writeCommand`, see `packages/AGENTS.md`: tools come
+  from `runtimeInputs`, not store paths in the script, and values from Nix are
+  passed as arguments.
 - Other files get values from Nix as a generated line or table in front of the file
   (`lib.generators.toLua`), or as `@placeholder@` filled in with
   `builtins.replaceStrings` when nothing else fits, as in `modules/opencode/context.md`.

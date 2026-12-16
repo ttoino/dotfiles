@@ -13,6 +13,8 @@
   (final: _prev: packages final)
 
   (final: prev: {
+    writeCommand = final.callPackage ./write-command { };
+
     sources = import ../_sources/generated.nix {
       inherit (final)
         fetchgit

@@ -5,10 +5,10 @@
   ...
 }:
 let
-  servicePre = pkgs.writeShellApplication {
+  servicePre = pkgs.writeCommand {
     name = "opencode-service-pre";
+    script = ./service-pre.sh;
     runtimeInputs = [ pkgs.jq ];
-    text = builtins.readFile ./service-pre.sh;
   };
 
   agentsPlugin = pkgs.runCommand "opencode-agents-plugin" { } ''

@@ -1,9 +1,9 @@
 { lib, pkgs, ... }:
 let
-  ppdEnableActions = pkgs.writeShellApplication {
+  ppdEnableActions = pkgs.writeCommand {
     name = "ppd-enable-actions";
     runtimeInputs = [ pkgs.power-profiles-daemon ];
-    text = builtins.readFile ./ppd-enable-actions.sh;
+    script = ./ppd-enable-actions.sh;
   };
 in
 {

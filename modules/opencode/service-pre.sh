@@ -1,4 +1,5 @@
 # shellcheck shell=bash
+# opencode-service-pre - write the OpenCode service's password config
 password_file=$1
 config_dir=$2
 password=$(cat "$password_file")

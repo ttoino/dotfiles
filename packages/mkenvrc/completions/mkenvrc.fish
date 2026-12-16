@@ -5,5 +5,5 @@ function __mkenvrc_shells
         --apply 'names: builtins.concatStringsSep "\n" (builtins.attrNames names)' 2>/dev/null
 end
 
-complete -c mkenvrc -s h -l help -d 'Show help'
+complete -c mkenvrc -s h -l help -d 'Show this help'
 complete -c mkenvrc -f -a '(__mkenvrc_shells)'

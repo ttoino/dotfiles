@@ -3,8 +3,8 @@
 _arguments -s \
   '(-u --upstream)'{-u,--upstream}'[Treat URL as a fork of this upstream]:upstream URL:_urls' \
   '--no-detect[Do not query gh/glab to auto-detect forks]' \
-  '(-b --blobless)'{-b,--blobless}'[Download file contents only when needed]' \
+  '(-b --blobless)'{-b,--blobless}'[Download file contents only when they are needed]' \
   '(-n --dry-run)'{-n,--dry-run}'[Print the target path and commands without running]' \
-  '(-h --help)'{-h,--help}'[Show help]' \
+  '(-h --help)'{-h,--help}'[Show this help]' \
   '1:repository URL:_urls' \
   '*:git clone arguments:'

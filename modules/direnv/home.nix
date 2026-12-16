@@ -1,8 +1,8 @@
 { lib, pkgs, ... }:
 let
-  copy-envrc = pkgs.writeShellApplication {
+  copy-envrc = pkgs.writeCommand {
     name = "copy-envrc";
-    text = builtins.readFile ./copy-envrc.sh;
+    script = ./copy-envrc.sh;
   };
 in
 {

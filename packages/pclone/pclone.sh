@@ -6,23 +6,14 @@ readonly api_timeout=${PCLONE_API_TIMEOUT:-10}
 
 reset=''
 bold=''
-yellow=''
-red=''
 dim=''
-if [[ -t 2 && ${TERM:-dumb} != dumb && -z ${NO_COLOR:-} ]]; then
+if cli_color; then
     reset=$'\033[0m'
     bold=$'\033[1m'
-    yellow=$'\033[33m'
-    red=$'\033[31m'
     dim=$'\033[2m'
 fi
 
 info() { printf '%s\n' "$*" >&2; }
-warn() { printf '%swarning:%s %s\n' "$yellow" "$reset" "$*" >&2; }
-die() {
-    printf '%serror:%s %s\n' "$red" "$reset" "$*" >&2
-    exit 1
-}
 
 readonly config_file=${PROJECTS_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/projects/config.json}
 [[ -r $config_file ]] || die "no projects config at $config_file"
@@ -47,7 +38,7 @@ known_domains() {
 
 usage() {
     cat <<EOF
-Usage: pclone <url> [options] [-- <git clone args>...]
+Usage: pclone [options] <url> [-- <git clone args>...]
 
 Clone a repository into ${projects_dir}/<host>/<owner>/<repo>.
 
@@ -223,60 +214,45 @@ ensure_fork_remote() {
         warn "failed to fetch '$fork_remote'"
 }
 
-url=''
 upstream=''
 detect=true
 dry_run=false
 blobless=false
-clone_args=()
 
-while (($#)); do
+args=$(cli_getopt hu:bn help,upstream:,no-detect,blobless,dry-run "$@") || exit 2
+eval set -- "$args"
+while true; do
     case $1 in
     -h | --help)
         usage
         exit 0
         ;;
     -u | --upstream)
-        (($# >= 2)) || die "$1 needs a URL"
         upstream=$2
         shift 2
         ;;
-    --upstream=*)
-        upstream=${1#*=}
-        shift
-        ;;
     --no-detect)
         detect=false
-        shift
-        ;;
-    -n | --dry-run)
-        dry_run=true
         shift
         ;;
     -b | --blobless)
         blobless=true
         shift
         ;;
+    -n | --dry-run)
+        dry_run=true
+        shift
+        ;;
     --)
         shift
-        clone_args=("$@")
         break
-        ;;
-    -*)
-        die "unknown option: $1 (see --help)"
-        ;;
-    *)
-        [[ -z $url ]] || die "unexpected argument: $1 (pass git clone args after --)"
-        url=$1
-        shift
         ;;
     esac
 done
 
-if [[ -z $url ]]; then
-    usage >&2
-    exit 2
-fi
+(($# > 0)) || usage_error "missing <url>"
+url=$1
+clone_args=("${@:2}")
 
 if [[ -z $upstream && $detect == true ]]; then
     upstream=$(detect_upstream "$url")

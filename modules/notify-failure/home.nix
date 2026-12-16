@@ -1,12 +1,12 @@
 { lib, pkgs, ... }:
 let
-  notifyFailure = pkgs.writeShellApplication {
+  notifyFailure = pkgs.writeCommand {
     name = "notify-failure";
     runtimeInputs = with pkgs; [
       libnotify
       systemd
     ];
-    text = builtins.readFile ./notify-failure.sh;
+    script = ./notify-failure.sh;
   };
 in
 {

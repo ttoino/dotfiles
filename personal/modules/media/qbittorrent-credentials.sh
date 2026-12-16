@@ -1,4 +1,5 @@
 # shellcheck shell=bash
+# qbittorrent-set-webui-credentials - set qBittorrent's web UI login
 username=$(cat "$1")
 hash=$(cat "$2")
 conf=/var/lib/qBittorrent/qBittorrent/config/qBittorrent.conf
