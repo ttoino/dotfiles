@@ -9,6 +9,7 @@
 
     oxfmt.enable = true;
 
+    pyright.enable = true;
     ruff-check = {
       enable = true;
       extendSelect = [ "I" ];
