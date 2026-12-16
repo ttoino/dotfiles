@@ -47,6 +47,14 @@ let
   };
 in
 {
+  home = {
+    # One database however opencode was installed
+    sessionVariables.OPENCODE_DISABLE_CHANNEL_DB = "1";
+
+    # OpenCode's database never shrinks on its own
+    packages = with pkgs; [ compact-opencode-db ];
+  };
+
   programs.opencode = {
     enable = true;
     # Text, so other modules and layers can add their sections after it

@@ -1,0 +1,4 @@
+#compdef compact-opencode-db
+
+_arguments -s \
+  '(-h --help)'{-h,--help}'[Show this help]'
