@@ -21,7 +21,10 @@ jobs:
       - name: Discover hosts
         id: hosts
         run: |
-          hosts=$(nix eval --json .#nixosConfigurations --apply builtins.attrNames)
+          hosts=$(
+            nix eval --json .#nixosConfigurations \
+              --apply builtins.attrNames
+          )
           echo "hosts=$hosts" >> "$GITHUB_OUTPUT"
 
   format:
@@ -74,4 +77,6 @@ jobs:
           authToken: "${{ secrets.CACHIX_AUTH_TOKEN }}"
           extraPullNames: ags,hyprland,nix-community
       - name: Build
-        run: nix build .#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel
+        run: |
+          config=".#nixosConfigurations.${{ matrix.host }}.config"
+          nix build "$config.system.build.toplevel"

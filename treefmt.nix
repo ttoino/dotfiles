@@ -10,6 +10,16 @@
     oxfmt.enable = true;
 
     actionlint.enable = true;
+    yamllint = {
+      enable = true;
+      settings = {
+        extends = "default";
+        rules = {
+          document-start = "disable";
+          truthy.check-keys = false;
+        };
+      };
+    };
 
     pyright.enable = true;
     ruff-check = {

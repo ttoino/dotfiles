@@ -29,8 +29,12 @@ jobs:
       - name: Update sources
         id: source-updates
         run: |
-          nix run nixpkgs#nvfetcher -- --config nvfetcher.toml --build-dir _sources --changelog /tmp/nvfetcher-changelog.txt
-          if git diff --quiet HEAD -- _sources/generated.nix _sources/generated.json; then
+          nix run nixpkgs#nvfetcher -- \
+            --config nvfetcher.toml \
+            --build-dir _sources \
+            --changelog /tmp/nvfetcher-changelog.txt
+          if git diff --quiet HEAD -- \
+            _sources/generated.nix _sources/generated.json; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -54,7 +58,10 @@ jobs:
         id: caddy-hash
         run: |
           set +e
-          output=$(nix build --no-link --json .#packages.x86_64-linux.caddy-cloudflare 2>&1 >/dev/null)
+          output=$(
+            nix build --no-link --json \
+              .#packages.x86_64-linux.caddy-cloudflare 2>&1 >/dev/null
+          )
           exit_code=$?
           set -e
 
@@ -63,7 +70,11 @@ jobs:
             exit 0
           fi
 
-          new_hash=$(echo "$output" | grep -oE 'sha256-[A-Za-z0-9+/=]+' | tail -n1 || true)
+          new_hash=$(
+            echo "$output" |
+              grep -oE 'sha256-[A-Za-z0-9+/=]+' |
+              tail -n1 || true
+          )
 
           if [[ -z $new_hash ]]; then
             echo "Caddy build failed, but no new hash was reported" >&2
@@ -71,7 +82,8 @@ jobs:
             exit 1
           fi
 
-          sed -i "s|hash = \"sha256-[^\"]*\"|hash = \"${new_hash}\"|" packages/caddy-cloudflare/default.nix
+          sed -i "s|hash = \"sha256-[^\"]*\"|hash = \"${new_hash}\"|" \
+            packages/caddy-cloudflare/default.nix
           nix fmt packages/caddy-cloudflare/default.nix
 
           git add packages/caddy-cloudflare/default.nix
@@ -82,7 +94,8 @@ jobs:
         run: |
           body_file=/tmp/pr-body.txt
           {
-            if [[ "${{ steps.source-updates.outputs.changed }}" == "true" ]]; then
+            if [[ "${{ steps.source-updates.outputs.changed }}" == \
+              "true" ]]; then
               echo "## Source updates"
               echo ""
               echo '```text'
