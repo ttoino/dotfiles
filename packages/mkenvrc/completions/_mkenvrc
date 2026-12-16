@@ -1,0 +1,14 @@
+#compdef mkenvrc
+
+_mkenvrc_shells() {
+    local system
+    local -a shells
+    system=$(nix eval --impure --raw --expr builtins.currentSystem 2>/dev/null) || return 1
+    shells=(${(f)"$(nix eval --raw "ooo#devShells.$system" \
+        --apply 'names: builtins.concatStringsSep "\n" (builtins.attrNames names)' 2>/dev/null)"})
+    _wanted shells expl 'dev shell' compadd -a shells
+}
+
+_arguments -s \
+  '(-h --help)'{-h,--help}'[Show help]' \
+  '*:shell:_mkenvrc_shells'

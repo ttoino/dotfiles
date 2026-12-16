@@ -1,0 +1,6 @@
+#compdef update-projects
+
+_arguments -s \
+  '(-h --help)'{-h,--help}'[Show help]' \
+  '--compact[Turn full clones into blobless ones in place]' \
+  '*:repository:_files -/'
