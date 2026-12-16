@@ -14,6 +14,8 @@
   ];
 
   fonts.fontconfig = {
+    # Defaults to NixOS's setting, so other systems wouldn't see these fonts
+    enable = true;
     defaultFonts = {
       sansSerif = [
         "Roboto"

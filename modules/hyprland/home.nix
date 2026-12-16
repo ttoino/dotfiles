@@ -14,18 +14,24 @@
     extraLuaFiles = {
       "00-options" = ./lua/options.lua;
       "01-animations" = ./lua/animations.lua;
-      "02-apps".content =
-        "local paths = ${
-          lib.generators.toLua { } {
-            uwsm = lib.getExe' pkgs.uwsm "uwsm-app";
-            grimblast = lib.getExe pkgs.grimblast;
-            hyprpicker = lib.getExe pkgs.hyprpicker;
-            playerctl = lib.getExe pkgs.playerctl;
-            brightnessctl = lib.getExe pkgs.brightnessctl;
-            wpctl = lib.getExe' pkgs.wireplumber "wpctl";
-          }
-        }\n"
-        + builtins.readFile ./lua/apps.lua;
+      # Hosts can override entries with a definition between these two,
+      # e.g. lib.mkOrder 1500 "M.browser = ..."
+      "02-apps".content = lib.mkMerge [
+        (
+          "local paths = ${
+            lib.generators.toLua { } {
+              uwsm = lib.getExe' pkgs.uwsm "uwsm-app";
+              grimblast = lib.getExe pkgs.grimblast;
+              hyprpicker = lib.getExe pkgs.hyprpicker;
+              playerctl = lib.getExe pkgs.playerctl;
+              brightnessctl = lib.getExe pkgs.brightnessctl;
+              wpctl = lib.getExe' pkgs.wireplumber "wpctl";
+            }
+          }\n"
+          + builtins.readFile ./lua/apps.lua
+        )
+        (lib.mkOrder 2000 "return M\n")
+      ];
       "03-keybinds" = ./lua/keybinds.lua;
       "04-rules" = ./lua/rules.lua;
       "05-monitors" = ./lua/monitors.lua;

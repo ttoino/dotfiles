@@ -27,5 +27,3 @@ M.brightnessctl_up = M.brightnessctl .. " set 10%+"
 M.wpctl_mute = M.wpctl .. " set-mute @DEFAULT_SINK@ toggle"
 M.wpctl_vol_down = M.wpctl .. " set-volume @DEFAULT_SINK@ 5%-"
 M.wpctl_vol_up = M.wpctl .. " set-volume @DEFAULT_SINK@ 5%+"
-
-return M
