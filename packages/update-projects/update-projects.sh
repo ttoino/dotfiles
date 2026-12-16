@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # update-projects - fetch, fast-forward and install every clone, see --help
 
 readonly config_file=${PROJECTS_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/projects/config.json}

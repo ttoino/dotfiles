@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 sock=
 for sock in /run/user/*/hypr/*/.socket.sock; do
     break

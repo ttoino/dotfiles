@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 usage() {
     echo "Usage: mkenvrc <shell>..."
     echo "Writes an .envrc that loads devShells from the ooo flake, e.g. mkenvrc node24 rust"

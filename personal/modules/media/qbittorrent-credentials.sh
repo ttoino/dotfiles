@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 username=$(cat "$1")
 hash=$(cat "$2")
 conf=/var/lib/qBittorrent/qBittorrent/config/qBittorrent.conf

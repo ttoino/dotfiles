@@ -15,7 +15,7 @@ _pclone() {
         return 0
     fi
     if [[ $cur == -* ]]; then
-        COMPREPLY=($(compgen -W "$opts" -- "$cur"))
+        mapfile -t COMPREPLY < <(compgen -W "$opts" -- "$cur")
     fi
 }
 complete -F _pclone pclone

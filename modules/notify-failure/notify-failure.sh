@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 unit=$1
 log=$(journalctl --user --unit "$unit" --lines 8 --output cat --no-pager 2>/dev/null || true)
 

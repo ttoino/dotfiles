@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # pclone - clone a repo into <directory>/<host>/<owner>/<repo>, see --help
 
 readonly fork_remote="mine"

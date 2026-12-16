@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 mkdir -p /var/lib/beets/.config/beets
 cat "$1" >/var/lib/beets/.config/beets/config.yaml
 

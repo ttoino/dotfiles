@@ -18,6 +18,7 @@
       lineLength = 79;
     };
 
+    shellcheck.enable = true;
     shfmt = {
       enable = true;
       indent_size = 4;

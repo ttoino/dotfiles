@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 notify() {
     local profile="$1"
     for sock in "$XDG_RUNTIME_DIR"/hypr/*/.socket.sock; do

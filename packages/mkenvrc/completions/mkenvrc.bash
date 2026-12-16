@@ -4,7 +4,7 @@ _mkenvrc() {
     cur="${COMP_WORDS[COMP_CWORD]}"
 
     if [[ $cur == -* ]]; then
-        COMPREPLY=($(compgen -W "-h --help" -- "$cur"))
+        mapfile -t COMPREPLY < <(compgen -W "-h --help" -- "$cur")
         return 0
     fi
 
@@ -12,6 +12,6 @@ _mkenvrc() {
     shells=$(nix eval --raw "ooo#devShells.$system" \
         --apply 'names: builtins.concatStringsSep " " (builtins.attrNames names)' 2>/dev/null) ||
         return 0
-    COMPREPLY=($(compgen -W "$shells" -- "$cur"))
+    mapfile -t COMPREPLY < <(compgen -W "$shells" -- "$cur")
 }
 complete -F _mkenvrc mkenvrc

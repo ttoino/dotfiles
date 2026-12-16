@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 password_file=$1
 config_dir=$2
 password=$(cat "$password_file")
