@@ -65,7 +65,8 @@ in
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStart = "${config.systemd.package}/bin/systemd-sysusers ${conf}";
+        # systemd-minimal, system-manager's systemd.package, leaves it out
+        ExecStart = "${pkgs.systemd}/bin/systemd-sysusers ${conf}";
       };
     };
   };

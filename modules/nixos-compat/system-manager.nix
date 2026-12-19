@@ -11,6 +11,7 @@
     ./bluetooth.nix
     ./btrbk.nix
     ./caddy.nix
+    ./dbus.nix
     ./docker.nix
     ./docs.nix
     ./gpu.nix
@@ -24,6 +25,7 @@
     ./portal.nix
     ./stubs.nix
     ./sudo.nix
+    ./systemd-user.nix
     ./udev.nix
     ./users.nix
     ./zsh.nix

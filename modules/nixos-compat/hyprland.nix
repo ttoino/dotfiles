@@ -38,6 +38,7 @@ in
 
   config = lib.mkIf cfg.enable {
     environment.systemPackages = [ cfg.package ] ++ lib.optional cfg.withUWSM pkgs.uwsm;
+    systemd.packages = lib.optional cfg.withUWSM pkgs.uwsm;
 
     # Display managers also read sessions from /usr/local/share
     systemd.tmpfiles.rules = [

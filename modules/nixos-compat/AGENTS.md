@@ -7,7 +7,8 @@ hosts with `kind = "system-manager"`, so the modules' `nixos.nix` work there:
   distribution's own services: logind, PAM services with `text`, Docker, zsh,
   BlueZ, NetworkManager, systemd-oomd, GDM and getty autologin, sudo rules
   (in `sudoers.d`), udev rules, the time zone, locale and hostname, and the
-  Hyprland session. Where the distribution's program has no drop-in directory
+  Hyprland session with uwsm's user units. Where the distribution's program has
+  no drop-in directory
   (BlueZ, GDM, `/etc/hosts`, the locale), the file is replaced.
 - NixOS modules that only produce systemd units and `/etc` files are imported
   as they are (acpid, btrbk, Caddy, nix-gc, wireshark), with a shim where they
@@ -33,3 +34,10 @@ define anything under it. `base` sets the kernel, which is why `boot` and
 system-manager can't write drop-ins for the distribution's units (it has no
 `overrideStrategy`), so compat writes them as `/etc/systemd/system/<unit>.d/`
 files.
+
+Nix's programs read their configuration from `/etc` with NixOS's paths, not the
+distribution's: zsh reads `/etc/zprofile` (compat sources `/etc/profile` there,
+for system-manager's PATH), and dbus-daemon reads `/etc/dbus-1/session.conf`.
+Check which paths a Nix program reads before relying on the distribution's
+configuration. system-manager's `systemd.package` is systemd-minimal, which
+leaves out tools such as `systemd-sysusers`.
