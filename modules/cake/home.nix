@@ -13,7 +13,7 @@ in
     Unit = {
       Description = "Cake - Styled shell for Hyprland powered by AGS";
       PartOf = [ "graphical-session.target" ];
-      After = [ "graphical-session-pre.target" ];
+      After = [ "graphical-session.target" ];
     };
 
     Service = {
