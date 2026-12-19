@@ -40,7 +40,9 @@ distribution's: zsh reads `/etc/zprofile` (compat sources `/etc/profile` there,
 for system-manager's PATH), and dbus-daemon reads `/etc/dbus-1/session.conf`.
 Nix's PAM can't parse the distribution's `@include` lines either, so PAM
 services that `include login` get a `nixos-compat-login` stack built from Nix's
-`pam_unix`.
+`pam_unix`. `/etc/zshrc` may belong to the Nix installer, so the parts of
+NixOS's that matter, its `zinputrc` included, go to Home Manager's
+`initContent`.
 Check which paths a Nix program reads before relying on the distribution's
 configuration. system-manager's `systemd.package` is systemd-minimal, which
 leaves out tools such as `systemd-sysusers`.

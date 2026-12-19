@@ -1,7 +1,12 @@
 # /etc/zshrc may belong to the Nix installer, so the interactive settings go
 # to Home Manager. On NixOS /etc/zshrc runs before ~/.zshrc, hence the early
 # order
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.programs.zsh;
 in
@@ -35,7 +40,10 @@ in
         programs.zsh = {
           inherit (cfg) shellAliases;
 
+          # NixOS's /etc/zshrc sources this, and $terminfo key bindings only
+          # match once it puts the terminal in application mode
           initContent = lib.mkOrder 400 ''
+            source ${pkgs.path + "/nixos/modules/programs/zsh/zinputrc"}
             ${cfg.interactiveShellInit}
             ${cfg.promptInit}
           '';
