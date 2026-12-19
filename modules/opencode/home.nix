@@ -101,14 +101,15 @@ in
     settings = {
       mcp = {
         servers = {
-          firefox = {
+          browse = {
             type = "local";
             command = [
-              "${pkgs.firefox-devtools-mcp}/bin/firefox-devtools-mcp"
-              "--headless"
-              "--viewport"
-              "1280x720"
+              "${pkgs.browse}/bin/browse"
+              "mcp"
             ];
+            pool = true;
+            # Nix updates it
+            environment.OPENCODE_BROWSER_AUTO_UPDATE = "off";
           };
           github = {
             type = "local";
