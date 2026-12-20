@@ -64,7 +64,7 @@
     },
     "cloudflare-skills": {
         "cargoLock": null,
-        "date": "2026-12-08",
+        "date": "2026-12-17",
         "extract": null,
         "name": "cloudflare-skills",
         "passthru": null,
@@ -76,16 +76,16 @@
             "name": null,
             "owner": "cloudflare",
             "repo": "skills",
-            "rev": "a1a43d22585ad23bc4e51dc45dd70be030315939",
-            "sha256": "sha256-eHzeAVKHsY+uEMDvSS+pugvFkW72mo4IQRs3GyXzEh0=",
+            "rev": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+            "sha256": "sha256-++FkCxzb9u3upAcR3PGt2Ial12xvjAn5JQ7yDwUA7ho=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "a1a43d22585ad23bc4e51dc45dd70be030315939"
+        "version": "632f781b4a1f889050af7dbf70e83375135ba1ad"
     },
     "mattpocock-skills": {
         "cargoLock": null,
-        "date": "2026-12-13",
+        "date": "2026-12-19",
         "extract": null,
         "name": "mattpocock-skills",
         "passthru": null,
@@ -97,12 +97,12 @@
             "name": null,
             "owner": "mattpocock",
             "repo": "skills",
-            "rev": "7dd7987c1ed67ba8703b93955830fc755546ec21",
-            "sha256": "sha256-XdcE8AtB1Dfo+TeKo3cHxEHLbrZ8tkifE7/4ZStBIWo=",
+            "rev": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+            "sha256": "sha256-4hKYMz0//J5qbnQK8kNRJ5Vf/4oVByDMbnRZwazRuGM=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "7dd7987c1ed67ba8703b93955830fc755546ec21"
+        "version": "6634aff3416b6cd9cc6ac825ab68349096ff35eb"
     },
     "meterial-symbols": {
         "cargoLock": null,
@@ -193,7 +193,7 @@
     },
     "ohmyzsh": {
         "cargoLock": null,
-        "date": "2026-12-13",
+        "date": "2026-12-16",
         "extract": null,
         "name": "ohmyzsh",
         "passthru": null,
@@ -205,12 +205,12 @@
             "name": null,
             "owner": "ohmyzsh",
             "repo": "ohmyzsh",
-            "rev": "102f98ab59368c5aa4041713c369ba102c1ca923",
-            "sha256": "sha256-qDleGG0ewObadFzxzZLpjAjISJwjHOIGHRF+J3POWBw=",
+            "rev": "00c141115932577ef6b619e18e9238bf3ffdb283",
+            "sha256": "sha256-H6LHXM/Z23gIKhXBca9ujvbDWi9MpbWCRKR6lRiDdBc=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "102f98ab59368c5aa4041713c369ba102c1ca923"
+        "version": "00c141115932577ef6b619e18e9238bf3ffdb283"
     },
     "zsh-colored-man-pages": {
         "cargoLock": null,
