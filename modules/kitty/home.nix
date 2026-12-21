@@ -78,7 +78,7 @@
 
         # URLs
         "url_style" = "double";
-        "open_url_with" = "firefox";
+        "open_url_with" = "default";
         "copy_on_select" = "yes";
 
         # Selection
