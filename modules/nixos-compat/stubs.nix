@@ -37,6 +37,11 @@ let
       "displayManager"
       "gdm"
     ]
+    # The distribution's fprintd comes with the vendors' drivers
+    [
+      "services"
+      "fprintd"
+    ]
     [
       "services"
       "gvfs"
