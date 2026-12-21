@@ -94,6 +94,7 @@ in
       settings = false;
       tabs = {
         layout = "vertical";
+        scope = "global";
       };
       plugins = [ "${tabOrderPlugin}" ];
     };
