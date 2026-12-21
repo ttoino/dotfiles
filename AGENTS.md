@@ -2,10 +2,11 @@
 
 ## Overview
 
-This is a **NixOS Flake-based dotfiles repository** managing full system configurations
-for two NixOS machines (`finn` — laptop, `prismo` — server) using a modular architecture
-built on **Nix Flakes + Home Manager**. The primary language is **Nix**; there is no
-traditional build system, test suite, or linter — everything is declarative.
+This is a **Nix Flake-based dotfiles repository** managing system configurations for
+two NixOS machines (`finn` — laptop, `prismo` — server) and a Nintendo Switch (`bmo`,
+Ubuntu with system-manager) using a modular architecture built on **Nix Flakes + Home
+Manager**. The primary language is **Nix**; there is no traditional build system, test
+suite, or linter — everything is declarative.
 
 ## Build / Deploy Commands
 
@@ -19,8 +20,8 @@ sudo nixos-rebuild switch --flake .#<host>    # host = finn | prismo
 sudo nixos-rebuild test --flake .#<host>      # test without switching boot entry
 
 # Build and deploy a system-manager host (other distributions)
-nix build .#systemConfigs.<host>
-system-manager switch --sudo --flake .#<host>
+nix build .#systemConfigs.bmo
+system-manager switch --sudo --flake .#bmo
 
 # Validate the flake (evaluates all outputs, catches syntax/eval errors)
 nix flake check
@@ -90,7 +91,9 @@ personal/              # The personal layer, see Layers
 - The `base` module connects the `home.nix` files to Home Manager, so every host
   needs the `base` trait.
 - **Hosts**: `finn` (Framework 16 laptop — traits: accounts, base, dev, fionna, gaming,
-  graphical) and `prismo` (Intel+Nvidia server — traits: base, server).
+  graphical), `prismo` (Intel+Nvidia server — traits: base, server), and `bmo`
+  (Nintendo Switch — kind: system-manager, traits: base, modules: network-manager,
+  ssh).
 
 ### Layers
 

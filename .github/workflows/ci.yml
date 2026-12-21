@@ -32,8 +32,12 @@ jobs:
         id: system-manager
         run: |
           hosts=$(
-            nix eval --json .#systemConfigs \
-              --apply builtins.attrNames
+            nix eval --json .#systemConfigs --apply '
+              configs: map (host: {
+                inherit host;
+                system = (builtins.getAttr host configs).system;
+              }) (builtins.attrNames configs)
+            '
           )
           echo "system-manager=$hosts" >> "$GITHUB_OUTPUT"
       - name: Discover packages
@@ -138,16 +142,18 @@ jobs:
           nix build "$config.system.build.toplevel"
 
   build-system-manager:
-    name: Build system-manager host ${{ matrix.host }}
+    name: Build system-manager host ${{ matrix.entry.host }}
     needs: [format, flake-check, typecheck, discover]
     if: >-
       !failure() && !cancelled()
       && needs.discover.outputs['system-manager'] != '[]'
-    runs-on: ubuntu-latest
+    runs-on: >-
+      ${{ matrix.entry.system == 'aarch64-linux'
+      && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
-        host: ${{ fromJson(needs.discover.outputs['system-manager']) }}
+        entry: ${{ fromJson(needs.discover.outputs['system-manager']) }}
     steps:
       - name: Free disk space
         uses: jlumbroso/free-disk-space@v2.0.0
@@ -162,4 +168,4 @@ jobs:
           authToken: "${{ secrets.CACHIX_AUTH_TOKEN }}"
           extraPullNames: ags,hyprland,nix-community
       - name: Build
-        run: nix build ".#systemConfigs.${{ matrix.host }}"
+        run: nix build ".#systemConfigs.${{ matrix.entry.host }}"
