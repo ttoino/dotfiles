@@ -1,11 +1,12 @@
 import { spawn } from "node:child_process";
 import { Plugin } from "@opencode/plugin/tui";
-import type { MouseEvent } from "@opentui/core";
+import type { MouseEvent, RGBA, TextRenderable } from "@opentui/core";
 import {
     createEffect,
     createMemo,
     createSignal,
     For,
+    type JSX,
     on,
     onCleanup,
     Show,
@@ -18,6 +19,9 @@ type Context = Plugin.Context;
 const COLLAPSIBLE = 2;
 const RETRIES = 5;
 const RETRY_DELAY = 2_000;
+const MARQUEE_DELAY = 600;
+const MARQUEE_INTERVAL = 80;
+const MARQUEE_GAP = " · ";
 
 // The session's folder, so the call reaches the plugin instance that keeps its links
 const options = (context: Context, sessionID: string) => {
@@ -49,6 +53,70 @@ function count(rows: readonly Row[]) {
     const failing = rows.filter((row) => row.tone === "error").length;
     const open = rows.filter((row) => row.tone !== "muted").length;
     return failing ? `${open} open, ${failing} failing` : `${open} open`;
+}
+
+// Like the session tabs: a line wider than the sidebar scrolls through itself
+// once while hovered
+function Marquee(props: {
+    scrolling: boolean;
+    fg: RGBA;
+    gapColor: RGBA;
+    paddingLeft?: number;
+    onMouseUp?: (event: MouseEvent) => void;
+    content: () => JSX.Element;
+}) {
+    let text: TextRenderable | undefined;
+    const [offset, setOffset] = createSignal(0);
+    let delay: ReturnType<typeof setTimeout> | undefined;
+    let interval: ReturnType<typeof setInterval> | undefined;
+
+    const stop = () => {
+        clearTimeout(delay);
+        clearInterval(interval);
+        delay = interval = undefined;
+        setOffset(0);
+    };
+
+    createEffect(
+        on(
+            () => props.scrolling,
+            (scrolling) => {
+                stop();
+                if (!scrolling || !text || text.maxScrollX <= 0) return;
+                // The second copy is back where the first started
+                const cycle = text.scrollWidth + MARQUEE_GAP.length;
+                delay = setTimeout(() => {
+                    setOffset(1);
+                    interval = setInterval(() => {
+                        if (offset() + 1 < cycle) setOffset(offset() + 1);
+                        else stop();
+                    }, MARQUEE_INTERVAL);
+                }, MARQUEE_DELAY);
+            },
+        ),
+    );
+    createEffect(() => {
+        if (text) text.scrollX = offset();
+    });
+    onCleanup(stop);
+
+    return (
+        <text
+            ref={(renderable: TextRenderable) => (text = renderable)}
+            fg={props.fg}
+            wrapMode="none"
+            flexShrink={1}
+            minWidth={0}
+            paddingLeft={props.paddingLeft}
+            onMouseUp={props.onMouseUp}
+        >
+            {props.content()}
+            <Show when={offset() > 0}>
+                <span style={{ fg: props.gapColor }}>{MARQUEE_GAP}</span>
+                {props.content()}
+            </Show>
+        </text>
+    );
 }
 
 // A fetch on session change or reconnect, since changes published meanwhile
@@ -158,6 +226,21 @@ function SidebarLinks(props: { context: Context; sessionID: string }) {
     const rows = createLinks(context, () => props.sessionID);
     const collapsible = createMemo(() => rows().length > COLLAPSIBLE);
 
+    // Moving between a row's lines fires out before over, so leaving waits a tick
+    const [hovered, setHovered] = createSignal<string>();
+    let leaving: ReturnType<typeof setTimeout> | undefined;
+    const enter = (key: string) => {
+        clearTimeout(leaving);
+        setHovered(key);
+    };
+    const leave = (key: string) => {
+        clearTimeout(leaving);
+        leaving = setTimeout(() => {
+            if (hovered() === key) setHovered(undefined);
+        });
+    };
+    onCleanup(() => clearTimeout(leaving));
+
     const confirmUnlink = async (row: Row) => {
         const confirmed = await context.ui.dialog.confirm({
             title: "Unlink",
@@ -198,7 +281,10 @@ function SidebarLinks(props: { context: Context; sessionID: string }) {
                 <Show when={!collapsible() || view.open}>
                     <For each={rows()}>
                         {(row) => (
-                            <box>
+                            <box
+                                onMouseOver={() => enter(row.key)}
+                                onMouseOut={() => leave(row.key)}
+                            >
                                 <box flexDirection="row" gap={1} minWidth={0}>
                                     <text
                                         flexShrink={0}
@@ -209,42 +295,49 @@ function SidebarLinks(props: { context: Context; sessionID: string }) {
                                     >
                                         •
                                     </text>
-                                    <text
+                                    <Marquee
+                                        scrolling={hovered() === row.key}
                                         fg={theme.text.base}
-                                        wrapMode="none"
+                                        gapColor={theme.text.muted}
                                         onMouseUp={(event) =>
                                             row.url && open(row.url, event)
                                         }
-                                    >
-                                        <Show
-                                            when={row.url}
-                                            fallback={row.label}
-                                        >
-                                            {(url) => (
-                                                <a href={url()}>{row.label}</a>
-                                            )}
-                                        </Show>
-                                        <Show when={row.title}>
-                                            {(title) => (
-                                                <span
-                                                    style={{
-                                                        fg: theme.text.muted,
-                                                    }}
+                                        content={() => (
+                                            <>
+                                                <Show
+                                                    when={row.url}
+                                                    fallback={row.label}
                                                 >
-                                                    {" "}
-                                                    {title()}
-                                                </span>
-                                            )}
-                                        </Show>
-                                    </text>
+                                                    {(url) => (
+                                                        <a href={url()}>
+                                                            {row.label}
+                                                        </a>
+                                                    )}
+                                                </Show>
+                                                <Show when={row.title}>
+                                                    {(title) => (
+                                                        <span
+                                                            style={{
+                                                                fg: theme.text
+                                                                    .muted,
+                                                            }}
+                                                        >
+                                                            {" "}
+                                                            {title()}
+                                                        </span>
+                                                    )}
+                                                </Show>
+                                            </>
+                                        )}
+                                    />
                                 </box>
-                                <text
+                                <Marquee
+                                    scrolling={hovered() === row.key}
                                     fg={theme.text.muted}
+                                    gapColor={theme.text.muted}
                                     paddingLeft={2}
-                                    wrapMode="none"
-                                >
-                                    {row.detail}
-                                </text>
+                                    content={() => row.detail}
+                                />
                             </box>
                         )}
                     </For>
