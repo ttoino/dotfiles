@@ -1,5 +1,6 @@
 {
   host,
+  kind,
   lib,
   pkgs,
   username,
@@ -15,9 +16,6 @@
 
   # https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion
   system.stateVersion = "26.05";
-
-  # Use most recent kernel
-  boot.kernelPackages = pkgs.linuxPackages_latest;
 
   nix.settings = {
     experimental-features = [
@@ -54,4 +52,8 @@
       # LC_* variables
     };
   };
+}
+// lib.optionalAttrs (kind == "nixos") {
+  # Use most recent kernel
+  boot.kernelPackages = pkgs.linuxPackages_latest;
 }
