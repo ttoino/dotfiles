@@ -19,7 +19,7 @@ in
         };
       };
 
-      model = "opencode-go/kimi-k2.7-code";
+      model = "opencode-go/deepseek-v4.1-flash";
 
       providers = {
         cloudflare-ai-gateway.settings = {
