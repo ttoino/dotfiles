@@ -80,7 +80,7 @@ jobs:
         with:
           node-version: 26
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           package_json_file: ${{ matrix.package }}/package.json
       - name: Install dependencies
