@@ -98,10 +98,19 @@ export function changes(before: Snapshot, after: Snapshot): Change[] {
 
     // Only the latest comments are fetched, so one missing from before is new
     // only when it's newer than the oldest one fetched then
-    const seen = new Set(before.comments.map((c) => c.id));
+    const seen = new Map(before.comments.map((c) => [c.id, c]));
     const oldest = before.comments[0]?.created ?? "";
     for (const comment of after.comments) {
-        if (seen.has(comment.id) || comment.created < oldest) continue;
+        const previous = seen.get(comment.id);
+        if (previous) {
+            if (previous.body !== comment.body)
+                push(
+                    "comment",
+                    `${comment.author} edited a comment: ${excerpt(comment.body)} (${comment.url})`,
+                );
+            continue;
+        }
+        if (comment.created < oldest) continue;
         push(
             "comment",
             `${comment.author} commented: ${excerpt(comment.body)} (${comment.url})`,

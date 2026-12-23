@@ -126,6 +126,7 @@ test("reads git remotes", () => {
 test("builds one query per kind and host", () => {
     const mr = gitlabQuery("group/project", "mr", [1, 2]);
     assert.match(mr, /mergeRequests\(iids: \["1","2"\]\)/);
+    assert.match(mr, /notes\(filter: ONLY_COMMENTS, last: 50\)/);
     assert.doesNotMatch(mr, /issues\(/);
     const items = [
         fromKey("github:github.com/o/a#1")!,
@@ -203,6 +204,66 @@ test("a comment older than those fetched before isn't new", () => {
         "me",
     );
     assert.deepEqual(changes(before, after), []);
+});
+
+test("reports edited comments and wakes a review watch", () => {
+    const before = fromGitlab(
+        gitlabMr({
+            notes: {
+                nodes: [
+                    note(
+                        "3",
+                        "reviewer",
+                        "Initial review",
+                        "2026-01-01T10:00:00Z",
+                    ),
+                ],
+            },
+        }),
+        "mr",
+        "me",
+    );
+    const same = fromGitlab(
+        gitlabMr({
+            notes: {
+                nodes: [
+                    note(
+                        "3",
+                        "reviewer",
+                        "Initial review",
+                        "2026-01-01T10:00:00Z",
+                    ),
+                ],
+            },
+        }),
+        "mr",
+        "me",
+    );
+    assert.deepEqual(changes(before, same), []);
+
+    const edited = fromGitlab(
+        gitlabMr({
+            notes: {
+                nodes: [
+                    note(
+                        "3",
+                        "reviewer",
+                        "Updated review",
+                        "2026-01-01T10:00:00Z",
+                    ),
+                ],
+            },
+        }),
+        "mr",
+        "me",
+    );
+    const expected =
+        "reviewer edited a comment: Updated review (https://gitlab.example.org/group/project/-/merge_requests/12#note_3)";
+    assert.deepEqual(changes(before, edited), [expected]);
+
+    const watch = start("review", before, Date.now() + 1000);
+    assert.equal(fired(watch, before, same), undefined);
+    assert.equal(fired(watch, before, edited), expected);
 });
 
 test("reads GitHub issues and pull requests", () => {

@@ -28,7 +28,8 @@ export interface Snapshot {
 }
 
 const COMMENTS = 20;
-const NOTES = `notes(last: ${COMMENTS}) { nodes { id system body createdAt url author { username } } }`;
+// Skip system notes so they don't push out comments that get edited in place
+const NOTES = `notes(filter: ONLY_COMMENTS, last: 50) { nodes { id system body createdAt url author { username } } }`;
 const GITLAB_COMMON = `iid title state webUrl
     assignees { nodes { username } }
     labels { nodes { title } }
