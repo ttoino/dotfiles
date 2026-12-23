@@ -331,4 +331,4 @@ end
 - **Upgrade** (`.github/workflows/upgrade.yml`): weekly `flake.lock` update via
   `DeterminateSystems/update-flake-lock`
 - **Dependabot** (`.github/dependabot.yml`): weekly GitHub Actions version updates
-- **Cachix**: binary cache `toino`, extra pull caches: `ags`, `hyprland`, `nix-community`
+- **Cachix**: binary cache `toino`, extra pull caches: `hyprland`, `nix-community`

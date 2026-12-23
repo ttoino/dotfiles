@@ -3,10 +3,6 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     agent-desktop-runtime.url = "github:FilipNowakowicz/agent-desktop?dir=runtime/nix";
-    ags = {
-      url = "github:Aylur/ags";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     agenix = {
       url = "github:ryantm/agenix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -18,7 +14,6 @@
     };
     cake = {
       url = "github:ttoino/cake";
-      inputs.ags.follows = "ags";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     catppuccin = {

@@ -5,13 +5,12 @@
   ...
 }:
 let
-  ags = inputs.ags.packages.${pkgs.stdenv.hostPlatform.system}.default;
   cake = inputs.cake.packages.${pkgs.stdenv.hostPlatform.system}.default;
 in
 {
   systemd.user.services.cake = {
     Unit = {
-      Description = "Cake - Styled shell for Hyprland powered by AGS";
+      Description = "Cake - Hyprland bar written in Rust";
       PartOf = [ "graphical-session.target" ];
       After = [ "graphical-session.target" ];
     };
@@ -28,10 +27,9 @@ in
   };
 
   wayland.windowManager.hyprland.extraLuaFiles."06-cake".content =
-    "local ags = \"${lib.getExe' ags "ags"}\"\n" + builtins.readFile ./cake.lua;
+    "local cake = \"${lib.getExe' cake "cake"}\"\n" + builtins.readFile ./cake.lua;
 
   home.packages = with pkgs; [
-    ags
     cliphist
     libnotify
   ];

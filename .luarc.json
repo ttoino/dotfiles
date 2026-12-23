@@ -1,5 +1,5 @@
 {
     "runtime.version": "LuaJIT",
     "workspace.library": ["/run/current-system/sw/share/hypr/stubs"],
-    "diagnostics.globals": ["Snacks", "ags", "paths", "vim"]
+    "diagnostics.globals": ["Snacks", "cake", "paths", "vim"]
 }

@@ -103,7 +103,7 @@ jobs:
         with:
           name: toino
           authToken: "${{ secrets.CACHIX_AUTH_TOKEN }}"
-          extraPullNames: ags,hyprland,nix-community
+          extraPullNames: hyprland,nix-community
       - name: Check flake
         run: nix flake check
 
@@ -131,7 +131,7 @@ jobs:
         with:
           name: toino
           authToken: "${{ secrets.CACHIX_AUTH_TOKEN }}"
-          extraPullNames: ags,hyprland,nix-community
+          extraPullNames: hyprland,nix-community
       - name: Build
         run: |
           config=".#nixosConfigurations.${{ matrix.host }}.config"
@@ -160,6 +160,6 @@ jobs:
         with:
           name: toino
           authToken: "${{ secrets.CACHIX_AUTH_TOKEN }}"
-          extraPullNames: ags,hyprland,nix-community
+          extraPullNames: hyprland,nix-community
       - name: Build
         run: nix build ".#systemConfigs.${{ matrix.host }}"

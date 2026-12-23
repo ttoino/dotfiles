@@ -123,7 +123,7 @@ monitor hotplug.
 
 ## Companion services (fionna trait)
 
-- **cake** — AGS shell: bar, app launcher (<kbd>❖</kbd>&thinsp;<kbd>D</kbd>), power menu (<kbd>❖</kbd>&thinsp;<kbd>⎋</kbd>). `cake-scrim` layer is blurred.
+- **cake** — Rust/Relm4 bar: bar, app launcher (<kbd>❖</kbd>&thinsp;<kbd>D</kbd>), power menu (<kbd>❖</kbd>&thinsp;<kbd>⎋</kbd>). `cake-scrim` layer is blurred.
 - **hyprlock** — locks on Hyprland start; background = blurred screenshot.
 - **hypridle** — dim 2.5m → lock 5m → screen off 10m → suspend 30m.
 - **hyprpaper** — wallpaper `outer-wilds-color.png`.
