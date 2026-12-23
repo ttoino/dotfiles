@@ -125,7 +125,7 @@ test("reads git remotes", () => {
 
 test("builds one query per kind and host", () => {
     const mr = gitlabQuery("group/project", "mr", [1, 2]);
-    assert.match(mr, /mergeRequests\(iids: \["1","2"\]\)/);
+    assert.match(mr, /mergeRequests\(iids: \["1","2"\], first: 2\)/);
     assert.match(mr, /notes\(filter: ONLY_COMMENTS, last: 50\)/);
     assert.doesNotMatch(mr, /issues\(/);
     const items = [

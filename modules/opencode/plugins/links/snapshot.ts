@@ -29,7 +29,7 @@ export interface Snapshot {
 
 const COMMENTS = 20;
 // Skip system notes so they don't push out comments that get edited in place
-const NOTES = `notes(filter: ONLY_COMMENTS, last: 50) { nodes { id system body createdAt url author { username } } }`;
+const NOTES = `notes(filter: ONLY_COMMENTS, last: 50) { nodes { id body createdAt url author { username } } }`;
 const GITLAB_COMMON = `iid title state webUrl
     assignees { nodes { username } }
     labels { nodes { title } }
@@ -43,15 +43,17 @@ export function gitlabQuery(
     numbers: number[],
 ): string {
     const iids = JSON.stringify(numbers.map(String));
+    // Passing first stops GitLab from billing the connection at its default page size
+    const args = `iids: ${iids}, first: ${numbers.length}`;
     const field =
         kind === "mr"
-            ? `mergeRequests(iids: ${iids}) { nodes {
+            ? `mergeRequests(${args}) { nodes {
       ${GITLAB_COMMON}
       draft detailedMergeStatus
       headPipeline { iid status }
       approvedBy { nodes { username } }
     } }`
-            : `issues(iids: ${iids}) { nodes {
+            : `issues(${args}) { nodes {
       ${GITLAB_COMMON}
     } }`;
     return `query {
