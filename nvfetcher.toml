@@ -1,3 +1,7 @@
+[agent-desktop]
+src.github_tag = "FilipNowakowicz/agent-desktop"
+fetch.github = "FilipNowakowicz/agent-desktop"
+
 [anthropic-skills]
 src.git = "https://github.com/anthropics/skills"
 fetch.github = "anthropics/skills"

@@ -6,6 +6,17 @@
   dockerTools,
 }:
 {
+  agent-desktop = {
+    pname = "agent-desktop";
+    version = "v0.2.0";
+    src = fetchFromGitHub {
+      owner = "FilipNowakowicz";
+      repo = "agent-desktop";
+      rev = "v0.2.0";
+      fetchSubmodules = false;
+      sha256 = "sha256-cq3GcGM9TiK1GwojzNUqZ5Mccmeq5kxsqOp+j5Y8CEA=";
+    };
+  };
   anthropic-skills = {
     pname = "anthropic-skills";
     version = "c82f95bc9d46711013adb11f692bcd915f559ce0";

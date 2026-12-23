@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   kind,
   lib,
   pkgs,
@@ -70,6 +71,7 @@ in
       with pkgs;
       [
         systemd
+        agent-desktop
         # The links plugin reads the forges with their CLIs
         gh
         git
@@ -100,8 +102,22 @@ in
     };
 
     settings = {
+      permissions = [
+        {
+          action = "agent-desktop_desktop_request_host";
+          resource = "*";
+          effect = "deny";
+        }
+      ];
+
       mcp = {
         servers = {
+          agent-desktop = {
+            type = "local";
+            command = [ "${pkgs.agent-desktop}/bin/agent-desktop-mcp" ];
+            environment.AGENT_DESKTOP_RUNTIME = "${inputs.agent-desktop-runtime.packages.${pkgs.stdenv.hostPlatform.system}.default
+            }";
+          };
           browse = {
             type = "local";
             command = [

@@ -1,4 +1,25 @@
 {
+    "agent-desktop": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "agent-desktop",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "FilipNowakowicz",
+            "repo": "agent-desktop",
+            "rev": "v0.2.0",
+            "sha256": "sha256-cq3GcGM9TiK1GwojzNUqZ5Mccmeq5kxsqOp+j5Y8CEA=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "v0.2.0"
+    },
     "anthropic-skills": {
         "cargoLock": null,
         "date": "2026-12-04",
