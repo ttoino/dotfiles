@@ -118,7 +118,11 @@ in
       };
 
       update-projects = lib.mkIf (cfg.updateSchedule != null) {
-        Unit.Description = "Update the repositories in ${directory}";
+        Unit = {
+          Description = "Update the repositories in ${directory}";
+          After = [ "network-online.target" ];
+          Wants = [ "network-online.target" ];
+        };
         Service = {
           Type = "oneshot";
           ExecStart = lib.getExe pkgs.update-projects;
