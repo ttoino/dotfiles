@@ -25,8 +25,18 @@ readonly maintenance_config
 host_for() {
     local entry
     entry=$(jq -r --arg domain "$1" '
-    first(.hosts | to_entries[] | select(.value.domain == $domain))
-    | [.key, .value.forge, (.value.stripPrefix // "")] | @tsv
+    ($domain | ascii_downcase) as $host
+    | [.hosts | to_entries[]
+       | .value.domain as $configured
+       | ($configured | ascii_downcase) as $base
+       | select($host == $base or ($host | endswith("." + $base)))]
+    | sort_by([
+        if (.value.domain | ascii_downcase) == $host then 0 else 1 end,
+        0 - (.value.domain | length)
+      ])
+    | if length == 0 then ""
+      else first | [.key, .value.forge, (.value.stripPrefix // "")] | @tsv
+      end
   ' "$config_file")
     [[ -n $entry ]] || return 1
     IFS=$'\t' read -r host_name host_forge host_strip <<<"$entry"
@@ -42,7 +52,8 @@ Usage: pclone [options] <url> [-- <git clone args>...]
 
 Clone a repository into ${projects_dir}/<host>/<owner>/<repo>.
 
-  <host>   the name of the host in ${config_file} whose domain the URL uses
+  <host>   the name of the host in ${config_file} whose domain the URL uses;
+           any subdomain of a configured domain is accepted
   <owner>  the repo's immediate parent namespace upstream, after the host's
            stripPrefix group is dropped
 
@@ -62,7 +73,7 @@ Accepted URL forms:
   https://github.com/owner/repo
   ssh://git@gitlab.example.com/group/subgroup/repo.git
 
-Known domains: $(known_domains)
+Known domains (subdomains accepted): $(known_domains)
 
 On success the target path is printed to stdout, so this works:
   cd "\$(pclone git@github.com:owner/repo.git)"
@@ -107,7 +118,7 @@ target_for() {
     parse_url "$1"
 
     host_for "$url_host" ||
-        die "unsupported host '$url_host' (known: $(known_domains))"
+        die "unsupported host '$url_host' (known: $(known_domains), subdomains accepted)"
 
     path=$url_path
     if [[ -n $host_strip ]]; then
