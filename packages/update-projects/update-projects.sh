@@ -30,7 +30,8 @@ Fetch every repository under the hosts in $config_file,
 fast-forward clean main clones, install dependencies where they changed,
 register the clones for git maintenance, and report worktrees that are
 merged and clones that don't match the layout. Archived clones (*.archive)
-are skipped. Also sync the RFC mirror in $rfc_dir when it exists.
+are reported as ARCHIVED and skipped. Also sync the RFC mirror in $rfc_dir
+when it exists.
 
 Options:
       --compact <repo>...  Turn full clones into blobless ones in place:
@@ -716,6 +717,7 @@ report_layout() {
     local mismatched=()
 
     for repo in "${repos[@]}"; do
+        [[ ${repo##*/} == *.archive ]] && continue
         url=$(git -C "$repo" remote get-url origin 2>/dev/null) || continue
         expected=$(pclone -n --no-detect "$url" 2>/dev/null | tail -n 1)
         if [[ -z $expected ]]; then
