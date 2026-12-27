@@ -13,16 +13,16 @@
             "name": null,
             "owner": "FilipNowakowicz",
             "repo": "agent-desktop",
-            "rev": "v0.2.0",
-            "sha256": "sha256-cq3GcGM9TiK1GwojzNUqZ5Mccmeq5kxsqOp+j5Y8CEA=",
+            "rev": "v0.2.3",
+            "sha256": "sha256-JCoLE7EHRTF4j4MLXTHB2Udtq0m3ulAuFYrmU1wp7Nw=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "v0.2.0"
+        "version": "v0.2.3"
     },
     "anthropic-skills": {
         "cargoLock": null,
-        "date": "2026-12-04",
+        "date": "2026-12-22",
         "extract": null,
         "name": "anthropic-skills",
         "passthru": null,
@@ -34,12 +34,12 @@
             "name": null,
             "owner": "anthropics",
             "repo": "skills",
-            "rev": "c82f95bc9d46711013adb11f692bcd915f559ce0",
-            "sha256": "sha256-nRGOpLtU+chTbXIm5j9nKTLWFhGz4I16NF3f0GAZibU=",
+            "rev": "719bc4d770751e89b8937629f83a2f87bcdef070",
+            "sha256": "sha256-xpSuQcB2C81rJ4PZmTVooP7ZImtxVAbYtRzOsiNC2/I=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "c82f95bc9d46711013adb11f692bcd915f559ce0"
+        "version": "719bc4d770751e89b8937629f83a2f87bcdef070"
     },
     "beets-fetchartist": {
         "cargoLock": null,
@@ -106,7 +106,7 @@
     },
     "mattpocock-skills": {
         "cargoLock": null,
-        "date": "2026-12-19",
+        "date": "2026-12-23",
         "extract": null,
         "name": "mattpocock-skills",
         "passthru": null,
@@ -118,12 +118,12 @@
             "name": null,
             "owner": "mattpocock",
             "repo": "skills",
-            "rev": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-            "sha256": "sha256-4hKYMz0//J5qbnQK8kNRJ5Vf/4oVByDMbnRZwazRuGM=",
+            "rev": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+            "sha256": "sha256-UxnLdzz4tYBNmHkEO561veiUpxpR4iMlgHQL5dLLuTw=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "6634aff3416b6cd9cc6ac825ab68349096ff35eb"
+        "version": "688f28b1fffc493a91d0d92f4a41ec1a8a853194"
     },
     "meterial-symbols": {
         "cargoLock": null,
@@ -214,7 +214,7 @@
     },
     "ohmyzsh": {
         "cargoLock": null,
-        "date": "2026-12-16",
+        "date": "2026-12-22",
         "extract": null,
         "name": "ohmyzsh",
         "passthru": null,
@@ -226,12 +226,12 @@
             "name": null,
             "owner": "ohmyzsh",
             "repo": "ohmyzsh",
-            "rev": "00c141115932577ef6b619e18e9238bf3ffdb283",
-            "sha256": "sha256-H6LHXM/Z23gIKhXBca9ujvbDWi9MpbWCRKR6lRiDdBc=",
+            "rev": "85eb471f60886ff4344dc7ede65b247640ccb287",
+            "sha256": "sha256-ZsNIq3t392kEjDcb44YyWn8c0i81nKT+KUOu5CeGWa8=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "00c141115932577ef6b619e18e9238bf3ffdb283"
+        "version": "85eb471f60886ff4344dc7ede65b247640ccb287"
     },
     "zsh-colored-man-pages": {
         "cargoLock": null,
