@@ -4,6 +4,10 @@ let
     name = "copy-envrc";
     script = ./copy-envrc.sh;
   };
+  prune-direnv-layouts = pkgs.writeCommand {
+    name = "prune-direnv-layouts";
+    script = ./prune-direnv-layouts.sh;
+  };
 in
 {
   programs = {
@@ -11,7 +15,10 @@ in
       enable = true;
       nix-direnv.enable = true;
 
-      stdlib = builtins.readFile ./use-ooo.sh;
+      stdlib = lib.concatStringsSep "\n" [
+        (builtins.readFile ./layout-dir.sh)
+        (builtins.readFile ./use-ooo.sh)
+      ];
     };
 
     git = {
@@ -27,6 +34,25 @@ in
         ".direnv/"
         ".envrc"
       ];
+    };
+  };
+
+  systemd.user = {
+    services.prune-direnv-layouts = {
+      Unit.Description = "Prune stale direnv layout caches";
+      Service = {
+        Type = "oneshot";
+        ExecStart = lib.getExe prune-direnv-layouts;
+      };
+    };
+
+    timers.prune-direnv-layouts = {
+      Unit.Description = "Prune stale direnv layout caches";
+      Timer = {
+        OnCalendar = "daily";
+        Persistent = true;
+      };
+      Install.WantedBy = [ "timers.target" ];
     };
   };
 
