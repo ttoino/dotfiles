@@ -47,6 +47,21 @@
       "/share/applications"
       "/share/xdg-desktop-portal"
     ];
+
+    # Distributions ship /usr/lib/environment.d/99-environment.conf ->
+    # /etc/environment, which overwrites PATH after 10-system-manager.conf and
+    # 10-home-manager.conf
+    etc."environment.d/999-nixos-compat.conf".text = ''
+      PATH=${
+        lib.concatStringsSep ":" [
+          "/run/wrappers/bin"
+          "/etc/profiles/per-user/\${USER}/bin"
+          "/run/system-manager/sw/bin"
+          "/nix/var/nix/profiles/default/bin"
+          "\${PATH}"
+        ]
+      }
+    '';
   };
 
   nix = {
@@ -57,19 +72,6 @@
   };
 
   home-manager.sharedModules = [
-    (
-      { config, ... }:
-      {
-        targets.genericLinux.enable = true;
-        # Only login shells read system-manager's profile.d, so user services
-        # would otherwise miss the Nix profiles
-        systemd.user.sessionVariables.PATH = lib.concatStringsSep ":" [
-          "/etc/profiles/per-user/${config.home.username}/bin"
-          "/run/system-manager/sw/bin"
-          "/nix/var/nix/profiles/default/bin"
-          "\${PATH}"
-        ];
-      }
-    )
+    { targets.genericLinux.enable = true; }
   ];
 }

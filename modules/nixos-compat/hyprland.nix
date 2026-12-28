@@ -10,7 +10,19 @@ let
   cfg = config.programs.hyprland;
   name = if cfg.withUWSM then "hyprland-uwsm" else "hyprland";
 
-  # Absolute paths, because the display manager's PATH has no Nix profiles
+  # Display managers on other distributions start Wayland sessions with
+  # /etc/environment's PATH, without sourcing /etc/profile, and uwsm's login
+  # environment would then overwrite systemd --user's PATH
+  start = pkgs.writeShellScript "${name}-start" ''
+    [ -r /etc/profile ] && . /etc/profile
+    exec ${
+      if cfg.withUWSM then
+        "${lib.getExe pkgs.uwsm} start -F -- ${lib.getExe cfg.package}"
+      else
+        lib.getExe cfg.package
+    }
+  '';
+
   session = pkgs.writeTextFile {
     inherit name;
     destination = "/share/wayland-sessions/${name}.desktop";
@@ -18,11 +30,7 @@ let
       "Desktop Entry" = {
         Name = if cfg.withUWSM then "Hyprland (UWSM)" else "Hyprland";
         Comment = "An intelligent dynamic tiling Wayland compositor";
-        Exec =
-          if cfg.withUWSM then
-            "${lib.getExe pkgs.uwsm} start -F -- ${lib.getExe cfg.package}"
-          else
-            lib.getExe cfg.package;
+        Exec = "${start}";
         Type = "Application";
         DesktopNames = "Hyprland";
       };
