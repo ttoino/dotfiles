@@ -34,8 +34,13 @@ can take a minute while its toolchain is cached.
 command that changes a repository's history, branches, or remotes.** Never
 assume that an earlier approval covers a later change.
 
-- Never rewrite history that has been pushed, and never discard uncommitted
-  work you didn't make (`reset --hard`, `checkout -- .`, `clean`, `stash drop`).
+- Never rewrite history on shared or default branches, and never discard
+  uncommitted work you didn't make (`reset --hard`, `checkout -- .`, `clean`,
+  `stash drop`).
+- PRs/MRs should be a single commit (amend and push with `--force-with-lease`
+  for follow-up fixes), or multiple semantic commits with fixes folded into
+  their respective commit; prefer splitting multiple commits into stacked
+  PRs/MRs.
 - Before committing, load the `git-commits` skill.
 
 ## Skills and tools

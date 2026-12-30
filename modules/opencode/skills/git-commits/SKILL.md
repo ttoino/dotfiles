@@ -45,8 +45,19 @@ When the repository has no convention:
   ignores elsewhere, or unrelated changes that happened to be in the tree.
 - Run the repository's formatter and checks before committing.
 
+## PR and MR branches
+
+- Prefer one commit per PR or MR. Fold follow-up and review fixes back into
+  that commit (`git commit --amend`) and push with `git push --force-with-lease`
+  (after asking), instead of adding fixup commits.
+- When a PR or MR has multiple commits, keep one semantic change per commit and
+  fold fixes into the commit they belong to (for example `git commit --fixup
+  <sha>` and `git rebase --autosquash`). Prefer splitting multi-commit work
+  into stacked PRs or MRs instead of keeping several commits in one.
+
 ## Afterwards
 
-- Never amend, rebase or squash commits that have been pushed unless the user
-  asks for it.
+- Never rewrite history on shared or default branches. Amending or rebasing an
+  open PR or MR branch and pushing with `--force-with-lease` is expected for
+  follow-up fixes, with the user's approval.
 - Don't push as part of committing; pushing needs its own approval.
