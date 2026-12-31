@@ -89,6 +89,7 @@ in
         sound = true;
       };
       session = {
+        agent_model = "shared";
         image_preview = true;
         scrollbar = true;
         verbosity = "low";
