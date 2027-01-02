@@ -8,26 +8,26 @@
 {
   agent-desktop = {
     pname = "agent-desktop";
-    version = "v0.2.0";
+    version = "v0.2.3";
     src = fetchFromGitHub {
       owner = "FilipNowakowicz";
       repo = "agent-desktop";
-      rev = "v0.2.0";
+      rev = "v0.2.3";
       fetchSubmodules = false;
-      sha256 = "sha256-cq3GcGM9TiK1GwojzNUqZ5Mccmeq5kxsqOp+j5Y8CEA=";
+      sha256 = "sha256-JCoLE7EHRTF4j4MLXTHB2Udtq0m3ulAuFYrmU1wp7Nw=";
     };
   };
   anthropic-skills = {
     pname = "anthropic-skills";
-    version = "c82f95bc9d46711013adb11f692bcd915f559ce0";
+    version = "719bc4d770751e89b8937629f83a2f87bcdef070";
     src = fetchFromGitHub {
       owner = "anthropics";
       repo = "skills";
-      rev = "c82f95bc9d46711013adb11f692bcd915f559ce0";
+      rev = "719bc4d770751e89b8937629f83a2f87bcdef070";
       fetchSubmodules = false;
-      sha256 = "sha256-nRGOpLtU+chTbXIm5j9nKTLWFhGz4I16NF3f0GAZibU=";
+      sha256 = "sha256-xpSuQcB2C81rJ4PZmTVooP7ZImtxVAbYtRzOsiNC2/I=";
     };
-    date = "2026-12-04";
+    date = "2026-12-22";
   };
   beets-fetchartist = {
     pname = "beets-fetchartist";
@@ -66,15 +66,15 @@
   };
   mattpocock-skills = {
     pname = "mattpocock-skills";
-    version = "6634aff3416b6cd9cc6ac825ab68349096ff35eb";
+    version = "688f28b1fffc493a91d0d92f4a41ec1a8a853194";
     src = fetchFromGitHub {
       owner = "mattpocock";
       repo = "skills";
-      rev = "6634aff3416b6cd9cc6ac825ab68349096ff35eb";
+      rev = "688f28b1fffc493a91d0d92f4a41ec1a8a853194";
       fetchSubmodules = false;
-      sha256 = "sha256-4hKYMz0//J5qbnQK8kNRJ5Vf/4oVByDMbnRZwazRuGM=";
+      sha256 = "sha256-UxnLdzz4tYBNmHkEO561veiUpxpR4iMlgHQL5dLLuTw=";
     };
-    date = "2026-12-19";
+    date = "2026-12-23";
   };
   meterial-symbols = {
     pname = "meterial-symbols";
@@ -126,15 +126,15 @@
   };
   ohmyzsh = {
     pname = "ohmyzsh";
-    version = "00c141115932577ef6b619e18e9238bf3ffdb283";
+    version = "85eb471f60886ff4344dc7ede65b247640ccb287";
     src = fetchFromGitHub {
       owner = "ohmyzsh";
       repo = "ohmyzsh";
-      rev = "00c141115932577ef6b619e18e9238bf3ffdb283";
+      rev = "85eb471f60886ff4344dc7ede65b247640ccb287";
       fetchSubmodules = false;
-      sha256 = "sha256-H6LHXM/Z23gIKhXBca9ujvbDWi9MpbWCRKR6lRiDdBc=";
+      sha256 = "sha256-ZsNIq3t392kEjDcb44YyWn8c0i81nKT+KUOu5CeGWa8=";
     };
-    date = "2026-12-16";
+    date = "2026-12-22";
   };
   zsh-colored-man-pages = {
     pname = "zsh-colored-man-pages";
